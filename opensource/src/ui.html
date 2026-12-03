@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="noir">
+<head>
+<meta charset="utf-8">
+<title>styletrap</title>
+<style>
+:root,[data-theme="noir"]{--bg:#000;--bar:#070707;--panel:#0c0c0c;--panel2:#111;--field:#121212;--text:#ededed;--muted:#8a8a8a;--faint:#4a4a4a;--border:#1f1f1f;--hover:rgba(255,255,255,.06);--active:rgba(255,255,255,.11);--on:#f2f2f2;--ontext:#000;--glow:rgba(255,255,255,.14)}
+[data-theme="graphite"]{--bg:#18191b;--bar:#1d1e21;--panel:#202124;--panel2:#25262a;--field:#151618;--text:#e4e4e4;--muted:#9a9a9e;--faint:#55565b;--border:#303135;--hover:rgba(255,255,255,.06);--active:rgba(255,255,255,.1);--on:#c9ced6;--ontext:#111;--glow:rgba(201,206,214,.14)}
+[data-theme="minuit"]{--bg:#060a12;--bar:#080d17;--panel:#0b111d;--panel2:#0f1626;--field:#090e18;--text:#dbe3f2;--muted:#7f8aa3;--faint:#3a4560;--border:#1a2438;--hover:rgba(143,176,255,.07);--active:rgba(143,176,255,.14);--on:#8fb0ff;--ontext:#06101f;--glow:rgba(143,176,255,.25)}
+[data-theme="rose"]{--bg:#0c0609;--bar:#10080c;--panel:#14090f;--panel2:#1b0c14;--field:#0f070c;--text:#f4e1ec;--muted:#a98b9b;--faint:#5a3a4a;--border:#2a1420;--hover:rgba(255,156,207,.07);--active:rgba(255,156,207,.14);--on:#ff9ccf;--ontext:#1a0610;--glow:rgba(255,156,207,.25)}
+[data-theme="papier"]{--bg:#f5f4f0;--bar:#ecebe6;--panel:#fbfaf7;--panel2:#fff;--field:#fff;--text:#1b1b1b;--muted:#6d6d6a;--faint:#b5b3ad;--border:#dad8d2;--hover:rgba(0,0,0,.05);--active:rgba(0,0,0,.09);--on:#111;--ontext:#fff;--glow:rgba(0,0,0,.12)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font:13px/1.45 var(--font,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif);color:var(--text);background:var(--bg);user-select:none;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+input,select,textarea{font:inherit;color:var(--text)}
+svg{display:block}
+.mono{font-family:"Cascadia Mono",ui-monospace,Consolas,monospace}
+.hidden{display:none!important}
+
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;display:none}
+html.hasbg #bg{display:block}
+#bg img,#bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#bg.blur img,#bg.blur video{transform:scale(1.08)}
+#bdim{position:fixed;inset:0;z-index:1;pointer-events:none;background:var(--bg);opacity:var(--dim,0);display:none}
+html.hasbg .pt,html.hasbg .sec,html.hasbg .tab,html.hasbg .hero-name,html.hasbg .hero-sub{text-shadow:0 0 6px var(--bg),0 0 14px var(--bg)}
+html.hasbg .tabs{border-color:color-mix(in srgb,var(--text) 20%,transparent)}
+html.hasbg #bdim{display:block}
+html.hasbg #main,html.hasbg #side,html.hasbg #tbar{background:transparent}
+html.hasbg .card,html.hasbg .row,html.hasbg .chip{backdrop-filter:blur(14px);background:color-mix(in srgb,var(--panel) 72%,transparent)}
+
+.edge{position:fixed;z-index:50}
+html.wmax .edge{display:none}
+.e-n{top:0;left:8px;right:8px;height:4px;cursor:n-resize}.e-s{bottom:0;left:8px;right:8px;height:5px;cursor:s-resize}
+.e-w{left:0;top:8px;bottom:8px;width:5px;cursor:w-resize}.e-e{right:0;top:8px;bottom:8px;width:5px;cursor:e-resize}
+.e-nw{top:0;left:0;width:8px;height:8px;cursor:nw-resize}.e-ne{top:0;right:0;width:8px;height:8px;cursor:ne-resize}
+.e-sw{bottom:0;left:0;width:8px;height:8px;cursor:sw-resize}.e-se{bottom:0;right:0;width:8px;height:8px;cursor:se-resize}
+
+#app{position:relative;z-index:2;display:flex;flex-direction:column;height:100%}
+#tbar{height:38px;flex:none;display:flex;align-items:center;background:var(--bar);border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:9px;padding:0 14px;pointer-events:none}
+.brand .lg{width:18px;height:19px}
+.brand b{font-size:11px;font-weight:700;letter-spacing:.24em;color:var(--muted)}
+#tdrag{flex:1;height:100%}
+.wc{width:46px;height:38px;display:grid;place-items:center;opacity:.7}
+.wc:hover{background:var(--hover);opacity:1}
+.wc.x:hover{background:#c42b1c;color:#fff}
+.wc svg{width:10px;height:10px;overflow:visible}
+
+#body{flex:1;min-height:0;display:flex}
+#side{width:68px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0;background:var(--bar);border-right:1px solid var(--border)}
+.nb{width:52px;height:50px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:9.5px;font-weight:600;letter-spacing:.04em}
+.nb svg{width:19px;height:19px}
+.nb:hover{background:var(--hover);color:var(--text)}
+.nb.on{background:var(--active);color:var(--on)}
+#side .grow{flex:1}
+.run-dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.18);margin-bottom:6px;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+#main{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;background:var(--bg);position:relative}
+.page{display:none;padding:26px 30px 40px;max-width:980px;margin:0 auto}
+.page.on{display:block;animation:pin .22s ease}
+@keyframes pin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1.pt{margin:0 0 18px;font:700 22px "Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:-.01em}
+.sec{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:24px 0 10px}
+
+.lg{-webkit-mask:url(/logo.png) center/contain no-repeat;mask:url(/logo.png) center/contain no-repeat;background:linear-gradient(170deg,var(--text) 30%,var(--on))}
+
+#p-home{display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100%;padding:28px 30px 36px;max-width:none}
+#p-home.on{display:flex}
+.hero-logo{width:170px;height:181px;filter:drop-shadow(0 10px 40px var(--glow));animation:float 5s ease-in-out infinite;transition:transform .5s cubic-bezier(.3,.7,.2,1)}
+.hero-logo:hover{transform:rotate(-4deg) scale(1.04)}
+@keyframes float{50%{translate:0 -6px}}
+.hero-name{margin:18px 0 0;font:800 34px "Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:.26em;padding-left:.26em}
+.hero-sub{margin:4px 0 20px;font-size:10.5px;letter-spacing:.34em;color:var(--muted);text-transform:uppercase;padding-left:.34em}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--border);font-size:12px;color:var(--muted);max-width:90%}
+.chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none}
+.dot.ok{background:#4ade80}.dot.warn{background:#fbbf24}.dot.run{background:#4ade80;animation:pulse 1.2s infinite}
+.launch{margin:22px 0 14px;display:flex;align-items:center;gap:12px;height:54px;padding:0 44px;border-radius:16px;background:var(--on);color:var(--ontext);font-size:14px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;box-shadow:0 8px 30px var(--glow);transition:transform .12s,box-shadow .2s,opacity .2s}
+.launch:hover{transform:translateY(-1px);box-shadow:0 12px 40px var(--glow)}
+.launch:active{transform:scale(.98)}
+.launch:disabled{opacity:.5;cursor:default;transform:none}
+.launch svg{width:18px;height:18px}
+.join{display:flex;gap:6px;width:min(420px,100%);margin-bottom:26px}
+.join input{flex:1;min-width:0;height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:var(--field);outline:none;font-size:12.5px}
+.join input:focus{border-color:var(--muted)}
+.join input::placeholder{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,120px));gap:10px;justify-content:center;width:100%}
+.stat{padding:13px 10px;border-radius:13px;background:var(--panel);border:1px solid var(--border);text-align:center;cursor:pointer}
+.stat:hover{border-color:var(--muted)}
+.stat b{display:block;font-size:19px;font-weight:800;color:var(--on);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat i{font-style:normal;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+.btn{height:34px;padding:0 13px;border-radius:9px;border:1px solid var(--border);background:var(--field);color:var(--text);font-size:12px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background .1s,border-color .1s}
+.btn:hover{background:var(--hover);border-color:var(--faint)}
+.btn svg{width:13px;height:13px}
+.btn.pri{background:var(--on);color:var(--ontext);border-color:transparent;font-weight:700}
+.btn.pri:hover{opacity:.88}
+.btn.dng{color:#f87171}
+.btn.dng:hover{border-color:#f8717166}
+.in{height:34px;padding:0 11px;border-radius:9px;border:1px solid var(--border);background:var(--field);outline:none;font-size:12.5px;min-width:0}
+.in:focus{border-color:var(--muted)}
+.in::placeholder{color:var(--muted)}
+.bar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.search{position:relative;flex:1;min-width:180px}
+.search svg{position:absolute;left:11px;top:10px;width:14px;height:14px;color:var(--muted)}
+.search .in{width:100%;padding-left:32px}
+
+.tabs{display:flex;gap:4px;margin-bottom:18px;border-bottom:1px solid var(--border)}
+.tab{height:36px;padding:0 14px;color:var(--muted);font-weight:600;font-size:12.5px;border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:7px}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--text);border-color:var(--on)}
+.tab .n{font-size:10.5px;padding:1px 7px;border-radius:999px;background:var(--active);color:var(--muted)}
+.fhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.fhead h1.pt{margin:0}
+.banner{display:flex;align-items:center;gap:12px;padding:9px 10px 9px 14px;margin:-4px 0 16px;border-radius:12px;border:1px solid color-mix(in srgb,#fbbf24 45%,var(--border));background:color-mix(in srgb,#fbbf24 9%,var(--panel));font-size:12.5px;font-weight:600}
+.banner .lbl{flex:1}
+.wstat{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted);padding:6px 11px;border-radius:999px;border:1px solid var(--border);background:var(--panel)}
+
+.card{border-radius:14px;background:var(--panel);border:1px solid var(--border)}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.preset{padding:13px 14px;text-align:left;display:flex;flex-direction:column;gap:3px;transition:border-color .12s,transform .12s}
+.preset:hover{border-color:var(--on);transform:translateY(-1px)}
+.preset .pn{font-weight:700;font-size:13.5px}
+.preset .pc{font-size:11px;color:var(--muted)}
+.preset.on{border-color:var(--on)}
+.preset.on .pc{color:#4ade80}
+
+.row{display:flex;align-items:center;gap:14px;padding:11px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--border);margin-bottom:7px;min-height:50px}
+.row .lbl{flex:1;min-width:0}
+.row .lbl b{display:block;font-weight:600;font-size:13px}
+.row .lbl code{display:block;font-size:11px;color:var(--muted);word-break:break-all;user-select:text}
+.seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--field);border:1px solid var(--border);gap:2px;flex-wrap:wrap}
+.seg button{height:26px;padding:0 10px;border-radius:7px;font-size:11.5px;color:var(--muted);font-weight:600}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--on);color:var(--ontext)}
+.tog{width:40px;height:22px;border-radius:11px;background:var(--faint);position:relative;flex:none;transition:background .15s}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:8px;background:#fff;transition:transform .15s}
+.tog.on{background:var(--on)}
+.tog.on::after{transform:translateX(18px);background:var(--ontext)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:150px;height:4px;border-radius:2px;background:var(--border);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--on);cursor:pointer;border:3px solid var(--bg)}
+.rv{min-width:42px;text-align:right;font-size:12px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,140px))}}
+
+.flist{display:flex;flex-direction:column;gap:3px}
+.fr{display:flex;align-items:center;gap:10px;padding:7px 8px 7px 12px;border-radius:10px;border:1px solid transparent}
+.fr:hover{background:var(--panel);border-color:var(--border)}
+.ty{flex:none;width:44px;text-align:center;font-size:9.5px;font-weight:700;letter-spacing:.06em;padding:2px 0;border-radius:5px;background:var(--active);color:var(--muted)}
+.ty.b{color:#4ade80;background:rgba(74,222,128,.1)}.ty.i{color:#60a5fa;background:rgba(96,165,250,.1)}.ty.s{color:#fbbf24;background:rgba(251,191,36,.1)}
+.fk{flex:1;min-width:0}
+.fk .k{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:text}
+.fk .d{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fv{width:130px;height:28px;padding:0 9px;border-radius:7px;border:1px solid var(--border);background:var(--field);color:var(--on);font-size:12px;outline:none;text-align:right}
+.fv:focus{border-color:var(--muted)}
+.ib{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--muted);flex:none}
+.ib:hover{background:var(--hover);color:var(--text)}
+.ib.del:hover{color:#f87171}
+.ib svg{width:12px;height:12px}
+.fr .ib.del{opacity:0}.fr:hover .ib.del{opacity:1}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.profs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.pchip{display:flex;align-items:center;gap:6px;height:30px;padding:0 6px 0 12px;border-radius:999px;border:1px solid var(--border);background:var(--panel);font-size:12px;font-weight:600}
+.pchip span{cursor:pointer}
+.pchip:hover{border-color:var(--on)}
+.pchip .x{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.pchip .x:hover{color:#f87171;background:var(--hover)}
+.pchip .x svg{width:10px;height:10px}
+.cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.cat{height:28px;padding:0 12px;border-radius:999px;border:1px solid var(--border);color:var(--muted);font-size:11.5px;font-weight:600}
+.cat:hover{color:var(--text)}
+.cat.on{background:var(--on);border-color:transparent;color:var(--ontext)}
+.added{font-size:11px;color:#4ade80;font-weight:600;white-space:nowrap}
+.addrow{display:flex;gap:7px;padding:10px;margin-bottom:12px}
+.imp{width:100%;height:220px;resize:vertical;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--field);outline:none;font-size:12px;line-height:1.5;user-select:text}
+.imp:focus{border-color:var(--muted)}
+.imp::placeholder{color:var(--faint)}
+.impinfo{font-size:12px;color:var(--muted)}
+.btn:disabled{opacity:.4;cursor:default}
+#imp-list .fr{gap:12px}
+.addrow .in{flex:1}
+
+.xh{display:grid;grid-template-columns:232px 1fr;gap:18px;padding:16px;margin-bottom:7px}
+.xh-l{display:flex;flex-direction:column;gap:10px}
+.xh-stage{position:relative;width:232px;height:232px;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:#0d0f12}
+.xh-stage canvas{width:232px;height:232px;display:block;image-rendering:pixelated}
+.xh-badge{position:absolute;left:8px;bottom:8px;padding:3px 8px;border-radius:7px;font-size:11px;font-weight:600;letter-spacing:.02em;background:rgba(0,0,0,.55);color:#fff;backdrop-filter:blur(6px)}
+.xh-zoom{left:auto;right:8px}
+.xh-l .seg{display:flex;width:100%}
+.xh-l .seg button{flex:1;padding:5px 0;font-size:12px}
+.xh-acts{display:flex;gap:8px}
+.xh-acts .btn{flex:1;justify-content:center}
+.xh-r{display:flex;flex-direction:column;gap:14px;min-width:0}
+.xh-g{display:flex;flex-direction:column;gap:8px}
+.xh-h{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.xr{display:grid;grid-template-columns:92px 1fr 48px;align-items:center;gap:10px;min-height:26px}
+.xr label{font-size:13px;color:var(--text)}
+.xr input[type=range]{width:100%}
+.xr .rv{text-align:right;font-size:12px;color:var(--faint)}
+.xr .tog,.xr .sw{grid-column:2/4}
+.xps,.xst{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+.xps button,.xst button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 4px 6px;border-radius:10px;background:var(--field);border:1px solid var(--border);font-size:11px;color:var(--text);transition:border-color .12s,background .12s}
+.xps button:hover,.xst button:hover{border-color:var(--faint)}
+.xst button.on{border-color:var(--on);background:color-mix(in srgb,var(--on) 14%,var(--field))}
+.xps canvas,.xst canvas{width:32px;height:32px;border-radius:7px;background:#2b3340;image-rendering:pixelated}
+.sw{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sw button{width:22px;height:22px;border-radius:7px;border:1px solid rgba(255,255,255,.18)}
+.sw button.on{outline:2px solid var(--on);outline-offset:2px}
+.sw input{width:30px;height:24px;border:0;background:none;padding:0;cursor:pointer}
+.xh-img{display:flex;align-items:center;gap:10px}
+.xh-fn{font-size:12px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.xh-note{font-size:12px;color:var(--faint)}
+.xh-foot{display:flex;gap:8px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--border)}
+@media (max-width:700px){.xh{grid-template-columns:1fr}.xh-l{align-items:center}}
+.themes{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.th{border-radius:13px;border:2px solid var(--border);overflow:hidden;text-align:left;transition:transform .12s}
+.th:hover{transform:translateY(-2px)}
+.th.on{border-color:var(--on)}
+.th .pv{height:62px;display:flex;align-items:flex-end;padding:8px;gap:5px}
+.th .pv i{height:8px;border-radius:4px;display:block}
+.th .nm{padding:7px 10px;font-size:12px;font-weight:600;background:var(--panel)}
+.inst{display:flex;flex-direction:column;gap:6px}
+.accs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.acc{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--panel);border:1px solid var(--border)}
+.acc.on{border-color:#4ade8066}
+.acc .av{width:46px;height:46px;border-radius:12px;background:var(--field);object-fit:cover;flex:none}
+.acc .who{flex:1;min-width:0}
+.acc .who b{display:flex;align-items:center;gap:6px;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acc .who span{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.hasbg .acc{backdrop-filter:blur(14px);background:color-mix(in srgb,var(--panel) 72%,transparent)}
+.tag{font-size:10px;font-weight:700;letter-spacing:.06em;padding:2px 7px;border-radius:5px;background:var(--active);color:var(--muted);text-transform:uppercase}
+
+#modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:20px}
+#modal.on{display:flex}
+.mbox{width:min(520px,100%);padding:20px;border-radius:16px;background:var(--panel);border:1px solid var(--border);box-shadow:0 20px 60px rgba(0,0,0,.5);animation:pin .18s}
+.mbox h3{margin:0 0 14px;font-size:16px}
+.mbox textarea{width:100%;height:220px;resize:vertical;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--field);outline:none;font-size:12px;user-select:text}
+.mact{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+#toast{position:fixed;bottom:20px;left:50%;z-index:200;transform:translate(-50%,10px);padding:10px 18px;border-radius:11px;background:var(--text);color:var(--bg);font-weight:600;font-size:12.5px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;max-width:80vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:var(--faint)}
+</style>
+</head>
+<body>
+<div id="bg"><img id="bgi" class="hidden" alt=""><video id="bgv" class="hidden" autoplay loop muted playsinline></video></div>
+<div id="bdim"></div>
+<div class="edge e-n" data-d="n"></div><div class="edge e-s" data-d="s"></div><div class="edge e-w" data-d="w"></div><div class="edge e-e" data-d="e"></div>
+<div class="edge e-nw" data-d="nw"></div><div class="edge e-ne" data-d="ne"></div><div class="edge e-sw" data-d="sw"></div><div class="edge e-se" data-d="se"></div>
+
+<div id="app">
+  <div id="tbar">
+    <div class="brand"><div class="lg"></div><b>STYLETRAP</b></div>
+    <div id="tdrag"></div>
+    <button class="wc" data-w="min" title="Minimize"><svg viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor" stroke-width="1.1"/></svg></button>
+    <button class="wc" data-w="max" title="Maximize"><svg id="maxico" viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.1"/></svg></button>
+    <button class="wc x" data-w="close" title="Close"><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor" stroke-width="1.2"/></svg></button>
+  </div>
+
+  <div id="body">
+    <nav id="side">
+      <button class="nb on" data-p="home"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 9.2 10 3l7 6.2V17H12.5v-5h-5v5H3z"/></svg>Home</button>
+      <button class="nb" data-p="flags"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4.5 18V3"/><path d="M4.5 3.5h10l-2.4 3.7 2.4 3.8h-10"/></svg>Flags</button>
+      <button class="nb" data-p="accounts"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="7" r="3"/><path d="M2.5 16.5c.7-2.8 2.9-4.3 5.5-4.3s4.8 1.5 5.5 4.3"/><path d="M13.5 4.2a3 3 0 0 1 0 5.6M15.5 12.6c1 .7 1.7 2 2 3.9"/></svg>Sessions</button>
+      <button class="nb" data-p="settings"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 5.5h8M15 5.5h2M3 14.5h2M9 14.5h8"/><circle cx="13" cy="5.5" r="2"/><circle cx="7" cy="14.5" r="2"/></svg>Settings</button>
+      <div class="grow"></div>
+      <div class="run-dot hidden" id="rundot" title="Roblox is running"></div>
+    </nav>
+
+    <main id="main">
+      <section class="page on" id="p-home">
+        <div class="lg hero-logo"></div>
+        <div class="hero-name">STYLETRAP</div>
+        <div class="hero-sub">Roblox Launcher</div>
+        <div class="chip"><div class="dot" id="sdot"></div><span id="stxt">Loading</span></div>
+        <button class="launch" id="btn-launch">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path d="M6 3.8v12.4c0 .8.9 1.3 1.6.9l10-6.2c.6-.4.6-1.4 0-1.8l-10-6.2C6.9 2.5 6 3 6 3.8z"/></svg>
+          <span id="ltxt">Play</span>
+        </button>
+        <div class="join">
+          <input id="place" placeholder="Place ID or game link" spellcheck="false">
+          <button class="btn" id="btn-join">Join</button>
+        </div>
+        <div class="stats">
+          <div class="stat" data-go="flags"><b id="st-flags">0</b><i>Flags</i></div>
+          <div class="stat" data-go="flags"><b id="st-fps">Auto</b><i>FPS</i></div>
+          <div class="stat" data-go="flags"><b id="st-api">Auto</b><i>Renderer</i></div>
+          <div class="stat" data-go="settings"><b id="st-inst">0</b><i>Installs</i></div>
+        </div>
+      </section>
+
+      <section class="page" id="p-flags">
+        <div class="fhead">
+          <h1 class="pt">Fast Flags</h1>
+          <div class="wstat" id="wstat"><div class="dot" id="wdot"></div><span id="wtxt">—</span></div>
+        </div>
+        <div class="banner hidden" id="rbanner">
+          <div class="dot run"></div>
+          <div class="lbl">Restart Roblox to apply</div>
+          <button class="btn pri" data-a="restart">Restart</button>
+        </div>
+        <div class="tabs">
+          <button class="tab on" data-t="quick">Quick</button>
+          <button class="tab" data-t="active">Active <span class="n" id="n-active">0</span></button>
+          <button class="tab" data-t="lib">Library <span class="n" id="n-lib">0</span></button>
+          <button class="tab" data-t="import">Import</button>
+        </div>
+
+        <div id="t-quick">
+          <div class="sec" style="margin-top:0">Profiles</div>
+          <div class="bar">
+            <input class="in" id="prof-name" placeholder="Profile name (e.g. Farm, PvP)" spellcheck="false" style="flex:1">
+            <button class="btn pri" data-a="profsave">Save current</button>
+          </div>
+          <div class="profs" id="profs"></div>
+          <div class="sec">Presets</div>
+          <div class="presets" id="presets"></div>
+          <div class="sec">Performance</div>
+          <div class="row"><div class="lbl"><b>FPS cap</b></div><div class="seg" id="q-fps"></div><input class="in mono" id="q-fps-c" style="width:76px;text-align:right" placeholder="custom"></div>
+          <div class="row"><div class="lbl"><b>Renderer</b></div><div class="seg" id="q-api"></div></div>
+          <div class="row"><div class="lbl"><b>Graphics level</b></div><input type="range" id="q-lvl" min="0" max="21"><span class="rv mono" id="q-lvl-v">Auto</span></div>
+          <div class="sec">Graphics</div>
+          <div class="row"><div class="lbl"><b>Combat effects</b></div><div class="seg" id="q-fx"></div></div>
+          <div class="row"><div class="lbl"><b>Lighting</b></div><div class="seg" id="q-light"></div></div>
+          <div class="row"><div class="lbl"><b>Anti-aliasing</b></div><div class="seg" id="q-msaa"></div></div>
+          <div class="row"><div class="lbl"><b>Textures</b></div><div class="seg" id="q-tex"></div></div>
+          <div class="grid2" id="q-toggles"></div>
+        </div>
+
+        <div id="t-active" class="hidden">
+          <div class="bar">
+            <div class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6.8" cy="6.8" r="4.8"/><path d="m10.4 10.4 3.6 3.6"/></svg><input class="in" id="q-active" placeholder="Search" spellcheck="false"></div>
+            <button class="btn" data-a="add"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 2v10M2 7h10"/></svg>Add</button>
+            <button class="btn" data-a="paste">Paste JSON</button>
+            <button class="btn" data-a="import">Import</button>
+            <button class="btn" data-a="export">Export</button>
+            <button class="btn" data-a="read" title="Reload from Roblox">Sync</button>
+            <button class="btn dng" data-a="clear">Clear all</button>
+          </div>
+          <div class="card addrow hidden" id="addrow">
+            <input class="in mono" id="nk" placeholder="FlagName" spellcheck="false" autocomplete="off">
+            <input class="in mono" id="nv" placeholder="value" spellcheck="false" style="max-width:150px">
+            <button class="btn pri" data-a="addok">Add</button>
+          </div>
+          <div class="flist" id="flist"></div>
+        </div>
+
+        <div id="t-import" class="hidden">
+          <textarea class="mono imp" id="imp" spellcheck="false" placeholder='{
+  "DFIntTaskSchedulerTargetFps": "9999",
+  "FFlagDebugSkyGray": "True"
+}'></textarea>
+          <div class="bar" style="margin-top:10px">
+            <span class="impinfo" id="imp-info"></span>
+            <div style="flex:1"></div>
+            <button class="btn" data-a="impclear">Clear</button>
+            <button class="btn" data-a="impreplace" disabled>Replace all</button>
+            <button class="btn pri" data-a="impmerge" disabled>Apply</button>
+          </div>
+          <div class="flist" id="imp-list"></div>
+        </div>
+
+        <div id="t-lib" class="hidden">
+          <div class="bar"><div class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6.8" cy="6.8" r="4.8"/><path d="m10.4 10.4 3.6 3.6"/></svg><input class="in" id="q-lib" placeholder="Search" spellcheck="false"></div></div>
+          <div class="cats" id="cats"></div>
+          <div class="flist" id="llist"></div>
+        </div>
+      </section>
+
+      <section class="page" id="p-accounts">
+        <div class="fhead">
+          <h1 class="pt">Sessions</h1>
+          <button class="btn" data-a="rejoin" title="Rejoin the last server from Roblox logs">Rejoin last</button>
+        </div>
+        <div class="bar">
+          <input class="in" id="acc-place" placeholder="Place ID or game link" spellcheck="false" style="flex:1">
+          <input class="in mono" id="acc-job" placeholder="Server ID (optional)" spellcheck="false" style="flex:1">
+          <button class="btn pri" data-a="joinsrv">Join</button>
+        </div>
+        <div class="accs" id="accs"></div>
+      </section>
+
+      <section class="page" id="p-settings">
+        <h1 class="pt">Settings</h1>
+        <div class="sec" style="margin-top:0">Theme</div>
+        <div class="themes" id="themes"></div>
+        <div class="sec">Roblox</div>
+        <div class="row"><div class="lbl"><b>In-game font</b><code id="gfont-name">Roblox default</code></div><button class="btn" data-a="gfontpick">Choose .ttf / .otf</button><button class="btn dng hidden" id="gfont-clear" data-a="gfontclear">Reset</button></div>
+        <div class="row"><div class="lbl"><b>Death sound</b><code id="ds-name">Roblox default</code></div><button class="btn" data-a="dspick">Choose .ogg / .mp3</button><button class="btn dng hidden" id="ds-clear" data-a="dsclear">Reset</button></div>
+        <div class="sec">Cursor &amp; crosshair</div>
+        <div class="card xh">
+          <div class="xh-l">
+            <div class="xh-stage"><canvas id="xh-prev" width="232" height="232"></canvas><span class="xh-badge" id="xh-badge"></span><span class="xh-badge xh-zoom">3&times;</span></div>
+            <div class="seg" id="xh-bg"></div>
+            <div class="xh-acts">
+              <button class="btn dng hidden" id="xh-reset" data-a="xhreset">Reset</button>
+              <button class="btn pri" data-a="xhapply">Apply to Roblox</button>
+            </div>
+          </div>
+          <div class="xh-r">
+            <div class="xh-g"><div class="xh-h">Presets</div><div class="xps" id="xh-presets"></div></div>
+            <div class="xh-g"><div class="xh-h">Style</div><div class="xst" id="xh-style"></div></div>
+            <div class="xh-g" id="xh-imgbox">
+              <div class="xh-h">Image</div>
+              <div class="xh-img"><button class="btn" data-a="xhupload">Choose image&hellip;</button><span class="xh-fn" id="xh-fn">PNG, JPG, WEBP or GIF</span></div>
+              <input type="file" id="xh-file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden">
+              <div class="xr"><label>Size</label><input type="range" id="xh-isize" min="8" max="64"><span class="rv mono" id="xh-isize-v"></span></div>
+            </div>
+            <div class="xh-g" id="xh-shape">
+              <div class="xh-h">Shape</div>
+              <div class="xr" data-xr="size"><label>Length</label><input type="range" id="xh-size" min="2" max="28"><span class="rv mono" id="xh-size-v"></span></div>
+              <div class="xr" data-xr="thick"><label>Thickness</label><input type="range" id="xh-thick" min="1" max="6"><span class="rv mono" id="xh-thick-v"></span></div>
+              <div class="xr" data-xr="gap"><label>Gap</label><input type="range" id="xh-gap" min="0" max="12"><span class="rv mono" id="xh-gap-v"></span></div>
+              <div class="xr" data-xr="dot"><label>Dot</label><input type="range" id="xh-dot" min="1" max="8"><span class="rv mono" id="xh-dot-v"></span></div>
+            </div>
+            <div class="xh-g">
+              <div class="xh-h">Appearance</div>
+              <div class="xr" id="xh-colrow"><label>Color</label><div class="sw" id="xh-sw"></div></div>
+              <div class="xr"><label>Opacity</label><input type="range" id="xh-alpha" min="20" max="100"><span class="rv mono" id="xh-alpha-v"></span></div>
+              <div class="xr" id="xh-outrow"><label>Outline</label><div class="tog" id="xh-outline" data-a="xhoutline"></div></div>
+            </div>
+            <div class="xh-g">
+              <div class="xh-h">Show in</div>
+              <div class="seg" id="xh-target"></div>
+              <div class="xh-note" id="xh-target-d"></div>
+            </div>
+            <div class="xh-foot">
+              <button class="btn" data-a="xhcopy">Copy share code</button>
+              <button class="btn" data-a="xhpaste">Paste code</button>
+            </div>
+          </div>
+        </div>
+        <div class="sec">Background</div>
+        <div class="row"><div class="lbl"><b>Image or video</b></div><button class="btn" data-a="pickbg">Choose</button><button class="btn dng hidden" id="clearbg" data-a="clearbg">Remove</button></div>
+        <div class="row"><div class="lbl"><b>Blur</b></div><input type="range" id="r-blur" min="0" max="40"><span class="rv mono" id="v-blur">0 px</span></div>
+        <div class="row"><div class="lbl"><b>Dim</b></div><input type="range" id="r-dim" min="0" max="90"><span class="rv mono" id="v-dim">40 %</span></div>
+        <div class="sec">Launch</div>
+        <div class="row"><div class="lbl"><b>Launch method</b></div><div class="seg" id="s-method"><button data-v="auto">Direct</button><button data-v="uri">Protocol</button></div></div>
+        <div class="row"><div class="lbl"><b>Auto-apply flags</b></div><div class="tog" id="s-write"></div></div>
+        <div class="row"><div class="lbl"><b>Sync in-game FPS cap</b></div><div class="tog" id="s-sync"></div></div>
+        <div class="row"><div class="lbl"><b>Open Roblox links</b></div><div class="tog" id="s-proto"></div></div>
+        <div class="row"><div class="lbl"><b>Multi-instance</b></div><div class="tog" id="s-multi"></div></div>
+        <div class="row"><div class="lbl"><b>Discord Rich Presence</b></div><div class="tog" id="s-discord"></div></div>
+        <div class="row"><div class="lbl"><b>Auto-reconnect</b><code>rejoins the last server if a client crashes (multi-instance)</code></div><div class="tog" id="s-recon"></div></div>
+        <div class="row"><div class="lbl"><b>Close after launch</b></div><div class="tog" id="s-close"></div></div>
+        <div class="sec">App</div>
+        <div class="row"><div class="lbl"><b>Minimize to tray</b><code>the X button hides styletrap near the clock</code></div><div class="tog" id="s-tray"></div></div>
+        <div class="row"><div class="lbl"><b>Start with Windows</b></div><div class="tog" id="s-boot"></div></div>
+        <div class="row"><div class="lbl"><b>Anti-AFK</b><code>nudges the mouse when Roblox is focused — some games forbid it</code></div><div class="seg" id="s-afkmin"></div><div class="tog" id="s-afk"></div></div>
+        <div class="sec">Installs</div>
+        <div class="inst" id="installs"></div>
+        <div class="bar" style="margin-top:8px"><button class="btn" data-a="rescan">Rescan</button><button class="btn" data-a="folder">Open flags folder</button></div>
+        <div class="sec">About</div>
+        <div class="row"><div class="lbl"><b>styletrap 2.0 — made by d4rp</b><code>discord.gg/whatbrowser</code></div></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="modal"><div class="mbox" id="mbox"></div></div>
+<div id="toast"></div>
+
+<script>
+(function () {
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+var post = function (m) {
+  var s = JSON.stringify(m);
+  try { window.ipc.postMessage(s); } catch (e) { try { window.chrome.webview.postMessage(s); } catch (_) {} }
+};
+var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var isTrue = function (v) { return String(v).toLowerCase() === 'true'; };
+var has = function (k) { return Object.prototype.hasOwnProperty.call(S.flags, k); };
+
+var S = { combat_fx: 'normal', theme: 'noir', font: 'system', flags: {}, installs: [], profiles: [], write_flags: true, launch_method: 'auto', close_on_launch: false, minimize_to_tray: false, auto_reconnect: false, start_with_windows: false, antiafk: false, antiafk_mins: 10, bg: false, bg_video: false, bg_blur: 0, bg_dim: 40, running: false, version: null, source: null };
+
+var CATS = { perf: 'Performance', gfx: 'Graphics', light: 'Lighting', net: 'Network', ui: 'Interface', audio: 'Audio', priv: 'Telemetry' };
+var CAT = [
+  ['DFIntTaskSchedulerTargetFps', 'perf', 'FPS cap', '9999 = unlimited', '9999'],
+  ['FFlagTaskSchedulerLimitTargetFpsTo2402', 'perf', 'Remove 240 FPS lock', '', 'False'],
+  ['FFlagHandleAltEnterFullscreenManually', 'perf', 'Exclusive fullscreen', 'False = Alt+Enter uses exclusive fullscreen', 'False'],
+  ['DFIntDebugFRMQualityLevelOverride', 'perf', 'Graphics level', '1 to 21', '1'],
+  ['FIntDebugTextureManagerSkipMips', 'perf', 'Lower texture resolution', 'Mip levels to skip', '2'],
+  ['DFFlagDisableDPIScale', 'perf', 'Disable DPI scaling', 'Render at native resolution instead of Windows scaling', 'True'],
+  ['DFIntCSGLevelOfDetailSwitchingDistance', 'perf', 'Mesh LOD distance', '', '0'],
+  ['DFIntCSGLevelOfDetailSwitchingDistanceL12', 'perf', 'Mesh LOD 1-2', '', '0'],
+  ['DFIntCSGLevelOfDetailSwitchingDistanceL23', 'perf', 'Mesh LOD 2-3', '', '0'],
+  ['DFIntCSGLevelOfDetailSwitchingDistanceL34', 'perf', 'Mesh LOD 3-4', '', '0'],
+  ['FFlagDebugGraphicsPreferD3D11', 'gfx', 'DirectX 11', '', 'True'],
+  ['FFlagDebugGraphicsPreferD3D11FL10', 'gfx', 'DirectX 10', '', 'True'],
+  ['FFlagDebugGraphicsPreferVulkan', 'gfx', 'Vulkan', '', 'True'],
+  ['FFlagDebugGraphicsPreferOpenGL', 'gfx', 'OpenGL', '', 'True'],
+  ['FIntDebugForceMSAASamples', 'gfx', 'MSAA', '0, 1, 2, 4 or 8', '4'],
+  ['FFlagDisablePostFx', 'gfx', 'Disable post effects', 'Bloom, blur, sun rays, color correction', 'True'],
+  ['DFFlagTextureQualityOverrideEnabled', 'gfx', 'Texture quality override', '', 'True'],
+  ['DFIntTextureQualityOverride', 'gfx', 'Texture quality', '0 to 3', '3'],
+  ['FIntFRMMinGrassDistance', 'gfx', 'Grass min distance', '', '0'],
+  ['FIntFRMMaxGrassDistance', 'gfx', 'Grass max distance', '', '0'],
+  ['FIntRenderGrassDetailStrands', 'gfx', 'Grass density', '', '0'],
+  ['FIntGrassMovementReducedMotionFactor', 'gfx', 'Still grass', '', '0'],
+  ['FFlagDebugSkyGray', 'gfx', 'Gray sky', '', 'True'],
+  ['DFFlagDebugRenderForceTechnologyVoxel', 'light', 'Voxel lighting', 'Classic Roblox lighting', 'True'],
+  ['FFlagDebugForceFutureIsBrightPhase2', 'light', 'ShadowMap lighting', '', 'True'],
+  ['FFlagDebugForceFutureIsBrightPhase3', 'light', 'Future lighting', '', 'True'],
+  ['FIntRenderShadowIntensity', 'light', 'Shadow intensity', '0 = no shadows', '0'],
+  ['DFFlagDebugPauseVoxelizer', 'light', 'Pause voxelizer', 'Stops voxel lighting updates', 'True'],
+  ['FFlagFastGPULightCulling3', 'light', 'GPU light culling', '', 'True'],
+  ['DFIntConnectionMTUSize', 'net', 'MTU size', '', '900'],
+  ['FIntRakNetResendBufferArrayLength', 'net', 'RakNet resend buffer', '', '128'],
+  ['DFFlagDebugDisableTelemetryEphemeralCounter', 'priv', 'Ephemeral counters', '', 'True'],
+  ['DFFlagDebugDisableTelemetryEphemeralStat', 'priv', 'Ephemeral stats', '', 'True'],
+  ['DFFlagDebugDisableTelemetryEventIngestV2', 'priv', 'Event ingest', '', 'True'],
+  ['DFFlagDebugDisableTelemetryPoint', 'priv', 'Points', '', 'True'],
+  ['DFFlagDebugDisableTelemetryStat', 'priv', 'Stats', '', 'True'],
+  ['DFFlagDebugDisableTelemetryV2Counter', 'priv', 'V2 counters', '', 'True'],
+  ['DFFlagDebugDisableTelemetryV2Event', 'priv', 'V2 events', '', 'True'],
+  ['DFFlagDebugDisableTelemetryV2Stat', 'priv', 'V2 stats', '', 'True']
+].map(function (a) { return { k: a[0], c: a[1], n: a[2], d: a[3], v: a[4] }; });
+var BYKEY = {}; CAT.forEach(function (f) { BYKEY[f.k] = f; });
+var EXTRA = [["FIntRobloxGuiBlurIntensity","ui","Menu Blur Intensity","0 removes the blur behind menus","0"],["FFlagAdServiceEnabled","priv","Ad Service","False turns in-game ad requests off","False"],["DFIntTimestepArbiterThresholdCFLThou","perf","Physics Timestep Threshold","Higher = fewer physics substeps","300"],["FIntTerrainArraySliceSize","gfx","Terrain Slice Size","Lower = lighter terrain rendering","4"],["DFIntDebugDynamicRenderKiloPixels","gfx","Dynamic Render Resolution","Caps render pixels (in thousands) for more FPS","500"],["FIntRenderShadowmapBias","light","Shadow Map Bias","Higher = softer, cheaper shadows","75"],["DFIntDebugStreamingRegionMaxDraw","perf","Debug Streaming Region Max Draw","Roblox default: 16","16"],["FFlagDebugFRMTelemetryDetails","gfx","Debug FRM Telemetry Details","Roblox default: True","False"],["DFFlagDebugDisableExpandedTerrainGrid","gfx","Debug Disable Expanded Terrain Grid","Roblox default: False","True"],["DFFlagDebugFRMDisableBlockCountHeuristic","gfx","Debug FRM Disable Block Count Heuristic","Roblox default: True","False"],["DFIntMeshNLoDs","gfx","Mesh N Lo Ds","Roblox default: 5","5"],["DFIntMaxFramesToSend","perf","Max Frames To Send","Roblox default: 2","2"],["FIntCameraFarZPlane","ui","Camera Far Z Plane","Roblox default: 100000","100000"],["DFIntRakNetSelectTimeoutMs","net","Rak Net Select Timeout Ms","Roblox default: 100","100"],["FIntCameraMaxZoomDistance","ui","Camera Max Zoom Distance","Roblox default: 400","400"],["FIntRenderBufferTypeIndex","gfx","Render Buffer Type Index","Roblox default: 4","4"],["DFIntRakNetMtuValue1InBytes","net","Rak Net Mtu Value1 In Bytes","Roblox default: 1200","1200"],["DFIntRakNetMtuValue2InBytes","net","Rak Net Mtu Value2 In Bytes","Roblox default: 1000","1000"],["FIntRenderBufferTypeVertex","gfx","Render Buffer Type Vertex","Roblox default: 3","3"],["FIntTaskSchedulerThreadMin","perf","Task Scheduler Thread Min","Roblox default: 0","0"],["DFIntMaxAudibleSoundChannels","audio","Max Audible Sound Channels","Roblox default: 400","400"],["DFIntMinAudibleSoundChannels","audio","Min Audible Sound Channels","Roblox default: 32","32"],["DFIntMinSoundStreamSizeBytes","audio","Min Sound Stream Size Bytes","Roblox default: 512000","512000"],["DFIntRenderTextureMaxRetries","gfx","Render Texture Max Retries","Roblox default: 0","0"],["DFIntFRMFinalDistanceMinStuds","gfx","FRM Final Distance Min Studs","Roblox default: 300","300"],["DFIntPhysicsNOUCountHundredth","perf","Physics NOU Count Hundredth","Roblox default: 5","5"],["FIntAudioMetadataCacheSizeKB","perf","Audio Metadata Cache Size KB","Roblox default: 256","256"],["FIntMaxCameraMaxZoomDistance","ui","Max Camera Max Zoom Distance","Roblox default: 100000","100000"],["DFIntNetworkObjectUEThrottleHP","perf","Network Object UE Throttle HP","Roblox default: 10000","10000"],["DFIntRakNetSocketSendTimeoutMs","net","Rak Net Socket Send Timeout Ms","Roblox default: 1000","1000"],["FIntRenderDx11LowEndCoreCount","gfx","Render Dx11 Low End Core Count","Roblox default: 1","1"],["FIntRenderTextureLoadingMinMB","gfx","Render Texture Loading Min MB","Roblox default: 16","16"],["FIntTaskSchedulerMaxNumOfJobs","perf","Task Scheduler Max Num Of Jobs","Roblox default: 1000","1000"],["DFIntAudioMetadataLimitCapacity","audio","Audio Metadata Limit Capacity","Roblox default: 10","10"],["DFIntAudioMetadataLimitDuration","audio","Audio Metadata Limit Duration","Roblox default: 1","1"],["DFIntStreamingLodWorkMaxPercent","perf","Streaming Lod Work Max Percent","Roblox default: 25","25"],["DFIntTaskSchedulerProfilingMask","perf","Task Scheduler Profiling Mask","Roblox default: 4","4"],["DFIntPhysicsAnalyticsIntervalSec","perf","Physics Analytics Interval Sec","Roblox default: 300","300"],["DFIntPhysicsStepLimitDutyPercent","perf","Physics Step Limit Duty Percent","Roblox default: 120","120"],["DFIntStreamingSolverUEThrottleHP","perf","Streaming Solver UE Throttle HP","Roblox default: 0","0"],["DFIntTextureCompositorActiveJobs","gfx","Texture Compositor Active Jobs","Roblox default: 8","8"],["FIntFPSAwareSplashScreenTimeout","perf","FPS Aware Splash Screen Timeout","Roblox default: 15","15"],["DFIntFRMConstantFrameTimeTargetMs","gfx","FRM Constant Frame Time Target Ms","Roblox default: 0","0"],["DFIntMaxLoadableAudioChannelCount","audio","Max Loadable Audio Channel Count","Roblox default: 12","12"],["DFIntPhysicsSenderMaxBandwidthBps","perf","Physics Sender Max Bandwidth Bps","Roblox default: 38760","38760"],["DFIntRakNetMissingPingThresholdMs","net","Rak Net Missing Ping Threshold Ms","Roblox default: 20000","20000"],["DFIntStreamingMaxTargetPercentage","perf","Streaming Max Target Percentage","Roblox default: 0","0"],["FIntTaskSchedulerAutoThreadLimit","perf","Task Scheduler Auto Thread Limit","Roblox default: 8","8"],["DFIntPhysicsDataReceivedHundredths","perf","Physics Data Received Hundredths","Roblox default: 500","500"],["DFIntTaskSchedulerJobInGameThreads","perf","Task Scheduler Job In Game Threads","Roblox default: 3","3"],["FIntRakNetResendBufferArrayLength","net","Rak Net Resend Buffer Array Length","Roblox default: 512","512"],["FIntTextureCompositorLowResFactor","gfx","Texture Compositor Low Res Factor","Roblox default: 4","4"],["FIntRenderTextureOrphanMinBudgetMB","gfx","Render Texture Orphan Min Budget MB","Roblox default: 64","64"],["FIntTaskSchedulerMaxStackSizeBytes","perf","Task Scheduler Max Stack Size Bytes","Roblox default: 524288","524288"],["DFIntLightgridAsyncChunkContextCount","light","Lightgrid Async Chunk Context Count","Roblox default: 8","8"],["DFIntMinSizeToCacheSharedStringBytes","perf","Min Size To Cache Shared String Bytes","Roblox default: 6000","6000"],["DFIntRakNetMissingPingLogFrequencyMs","net","Rak Net Missing Ping Log Frequency Ms","Roblox default: 20000","20000"],["FIntAudioPlayerPlaybackButtonOffset","audio","Audio Player Playback Button Offset","Roblox default: 0","0"],["FIntVoxelGridNoCacheOnReadThreshold","light","Voxel Grid No Cache On Read Threshold","Roblox default: 4096","4096"],["DFIntRakNetResendMaxThresholdTimeInUs","net","Rak Net Resend Max Threshold Time In Us","Roblox default: 2000000","2000000"],["FIntRenderMaxWaitForGpuD3D11TimeMsec","gfx","Render Max Wait For Gpu D3 D11 Time Msec","Roblox default: 2000","2000"],["FIntTextureHighQNotSupportedUserMask","gfx","Texture High Q Not Supported User Mask","Roblox default: 66715871","66715871"],["FIntTexturePackContentPriorityOffset","gfx","Texture Pack Content Priority Offset","Roblox default: 7","7"],["DFIntCSGLevelOfDetailSwitchingDistance","gfx","CSG Level Of Detail Switching Distance","Roblox default: 250","250"],["DFIntMinSoundCompressedStreamSizeBytes","audio","Min Sound Compressed Stream Size Bytes","Roblox default: 384000","384000"],["DFIntRakNetStoppedProductionIntervalMs","net","Rak Net Stopped Production Interval Ms","Roblox default: 60000","60000"],["DFIntRenderTextureMaxRetriesNonPreload","gfx","Render Texture Max Retries Non Preload","Roblox default: 0","0"],["DFIntStreamingPauseVelBufMaxDurationMS","perf","Streaming Pause Vel Buf Max Duration MS","Roblox default: 4000","4000"],["DFIntRakNetStoppedProductionThresholdMs","net","Rak Net Stopped Production Threshold Ms","Roblox default: 60000","60000"],["FIntRakNetDatagramMessageIdArrayLength","net","Rak Net Datagram Message Id Array Length","Roblox default: 2048","2048"],["DFIntStreamingTerrainMinimumLowLodRadius","gfx","Streaming Terrain Minimum Low Lod Radius","Roblox default: 100","100"],["FIntStreamingPauseUIAnalyticsThrottleHP","perf","Streaming Pause UI Analytics Throttle HP","Roblox default: 100","100"],["DFIntAudioOcclusionDensityFactorNumerator","audio","Audio Occlusion Density Factor Numerator","Roblox default: 5","5"],["DFIntCSGLevelOfDetailSwitchingDistanceL12","gfx","CSG Level Of Detail Switching Distance L12","Roblox default: 500","500"],["DFIntDebugDefaultTargetWorldStepsPerFrame","perf","Debug Default Target World Steps Per Frame","Roblox default: 0","0"],["DFIntMinimumTerrainStreamingRadiusRegions","gfx","Minimum Terrain Streaming Radius Regions","Roblox default: 4","4"],["DFIntRakNetApplicationFeedbackMaxSpeedBPS","net","Rak Net Application Feedback Max Speed BPS","Roblox default: 50000000","50000000"],["DFIntVoxelJobManagerDMJobTimeMicroSeconds","light","Voxel Job Manager DM Job Time Micro Seconds","Roblox default: 6000","6000"],["FIntAudioEmitterIdlePanningUpdatePercent","audio","Audio Emitter Idle Panning Update Percent","Roblox default: 10","10"],["FIntRenderWarningWaitForGpuD3D11TimeMsec","gfx","Render Warning Wait For Gpu D3 D11 Time Msec","Roblox default: 100","100"],["DFIntNetworkBandwidthTelemetryHundredthPct","net","Network Bandwidth Telemetry Hundredth Pct","Roblox default: 10","10"],["DFIntAudioOcclusionDensityFactorDenominator","audio","Audio Occlusion Density Factor Denominator","Roblox default: 3","3"],["DFIntMinimumDisplayAreaMM2ForMaximumQuality","gfx","Minimum Display Area MM2 For Maximum Quality","Roblox default: 9500","9500"],["FIntAudioEmitterPannerMinDistanceNumerator","audio","Audio Emitter Panner Min Distance Numerator","Roblox default: 4","4"],["FIntAudioPlayerVirtualizationUpdatePercent","audio","Audio Player Virtualization Update Percent","Roblox default: 25","25"],["FIntGraphicsMetalAnalyticsHundredthPercent","gfx","Graphics Metal Analytics Hundredth Percent","Roblox default: 100","100"],["DFIntRenderApiUsageThrottleHundredthsPercent","gfx","Render Api Usage Throttle Hundredths Percent","Roblox default: 100","100"],["DFIntStreamingDistanceUtilityCurveMaxUtility","perf","Streaming Distance Utility Curve Max Utility","Roblox default: 15000","15000"],["FIntGraphicsVulkanAnalyticsHundredthPercent","gfx","Graphics Vulkan Analytics Hundredth Percent","Roblox default: 100","100"],["FIntTextureTranscode7EnableHundredthPercent","gfx","Texture Transcode7 Enable Hundredth Percent","Roblox default: 10000","10000"],["FIntRenderShaderLoadAnalyticsHundredthPercent","gfx","Render Shader Load Analytics Hundredth Percent","Roblox default: 100","100"],["FIntTaskSchedulerAsyncTasksMinimumThreadCount","perf","Task Scheduler Async Tasks Minimum Thread Count","Roblox default: 3","3"],["DFIntPhysicsMemoryTelemetryHundredthsPercentage","perf","Physics Memory Telemetry Hundredths Percentage","Roblox default: 1000","1000"],["DFIntPhysicsSolverExplosionsHundrethsPercentage","perf","Physics Solver Explosions Hundreths Percentage","Roblox default: 1000","1000"],["DFIntNetworkStreamingGCUrgentMaxMicroSecondLimit","perf","Network Streaming GC Urgent Max Micro Second Limit","Roblox default: 8000","8000"],["DFIntGraphicsOptimizationModeMinFrameTimeTargetMs","gfx","Graphics Optimization Mode Min Frame Time Target Ms","Roblox default: 16","16"],["DFIntRakNetResendScaleBackFactorHundredthsPercent","net","Rak Net Resend Scale Back Factor Hundredths Percent","Roblox default: 6500","6500"],["DFIntFrameAveragedAssemblyCountHundredthsPercentage","perf","Frame Averaged Assembly Count Hundredths Percentage","Roblox default: 1000","1000"],["DFIntVoxelJobManagerRenderThreadJobTimeMicroSeconds","light","Voxel Job Manager Render Thread Job Time Micro Seconds","Roblox default: 6000","6000"],["DFIntNetworkStopProducingPacketsToProcessThresholdMs","net","Network Stop Producing Packets To Process Threshold Ms","Roblox default: 0","0"],["DFIntNetworkStreamingGCMaxMicroSecondLimitPartsModels","perf","Network Streaming GC Max Micro Second Limit Parts Models","Roblox default: 5000","5000"],["DFIntRakNetConnectionStartWindow_HundredthsPercentage","net","Rak Net Connection Start Window Hundredths Percentage","Roblox default: 1000","1000"],["FFlagCSGActions","gfx","CSG Actions","Roblox default: False","True"],["FFlagCSGActions2","gfx","CSG Actions2","Roblox default: True","False"],["FFlagRenderEISA2","gfx","Render EISA2","Roblox default: True","False"],["FFlagGraphicsASTC","gfx","Graphics ASTC","Roblox default: True","False"],["DFFlagAudioPreviewACR","audio","Audio Preview ACR","Roblox default: True","False"],["DFFlagMeshCompression","gfx","Mesh Compression","Roblox default: True","False"],["DFFlagRenderTimeCalc2","gfx","Render Time Calc2","Roblox default: True","False"],["FFlagRenderEISAAlpha","gfx","Render EISA Alpha","Roblox default: True","False"],["FFlagRenderPBRDecal3","gfx","Render PBR Decal3","Roblox default: True","False"],["FFlagTerrainOneTouch","gfx","Terrain One Touch","Roblox default: False","True"],["FFlagD3D11SupportBGRA","gfx","D3 D11 Support BGRA","Roblox default: True","False"],["FFlagNetworkInterface","net","Network Interface","Roblox default: True","False"],["FFlagSoundShimDoppler","audio","Sound Shim Doppler","Roblox default: True","False"],["DFFlagMeshLODTranscode2","gfx","Mesh LOD Transcode2","Roblox default: True","False"],["DFFlagRakNetReturnErrno","net","Rak Net Return Errno","Roblox default: True","False"],["FFlagAudioEchoFastPath","audio","Audio Echo Fast Path","Roblox default: True","False"],["FFlagGraphicsCLI200827","gfx","Graphics CLI200827","Roblox default: False","True"],["FFlagMaxCursorSizeCrop","ui","Max Cursor Size Crop","Roblox default: True","False"],["FFlagRenderDTMPressure","gfx","Render DTM Pressure","Roblox default: True","False"],["FFlagRenderEISAReborn2","gfx","Render EISA Reborn2","Roblox default: True","False"],["DFFlagPhysicsParallelFor","perf","Physics Parallel For","Roblox default: True","False"],["DFFlagRakNetSafeGetJobId","net","Rak Net Safe Get Job Id","Roblox default: True","False"],["FFlagAudioReloadOnClone","audio","Audio Reload On Clone","Roblox default: True","False"],["FFlagLightOcclusionCull","light","Light Occlusion Cull","Roblox default: False","True"],["FFlagRenderLQMUsingJson","gfx","Render LQM Using Json","Roblox default: True","False"],["FFlagTerrainOneTouch690","gfx","Terrain One Touch690","Roblox default: False","True"],["FFlagTerrainOneTouch709","gfx","Terrain One Touch709","Roblox default: False","True"],["FFlagTerrainOneTouch713","gfx","Terrain One Touch713","Roblox default: True","False"],["FFlagAudioPlayerAutoPlay","audio","Audio Player Auto Play","Roblox default: True","False"],["FFlagGpuVoxelCompression","light","Gpu Voxel Compression","Roblox default: True","False"],["FFlagGraphicsTextureCopy","gfx","Graphics Texture Copy","Roblox default: True","False"],["FFlagGrassGPUDensityCull","gfx","Grass GPU Density Cull","Roblox default: True","False"],["FFlagLightOcclusionCull2","light","Light Occlusion Cull2","Roblox default: False","True"],["FFlagLightOcclusionCull5","light","Light Occlusion Cull5","Roblox default: True","False"],["FFlagRenderClusterOctree","gfx","Render Cluster Octree","Roblox default: True","False"],["FFlagRenderDecalFallback","gfx","Render Decal Fallback","Roblox default: True","False"],["FFlagRenderEmissiveMask5","gfx","Render Emissive Mask5","Roblox default: False","True"],["FFlagRenderEmissiveMask6","gfx","Render Emissive Mask6","Roblox default: True","False"],["FFlagRenderEnableMultiVE","gfx","Render Enable Multi VE","Roblox default: True","False"],["FFlagRenderNoLowFrmBloom","light","Render No Low Frm Bloom","Roblox default: True","False"],["FFlagTerrainVoxelChannel","light","Terrain Voxel Channel","Roblox default: True","False"],["DFFlagAudioGraphThrottling","perf","Audio Graph Throttling","Roblox default: False","True"],["DFFlagStreamingCheckPlayer","perf","Streaming Check Player","Roblox default: True","False"],["FFlagAudioDiscoveryLoader","audio","Audio Discovery Loader","Roblox default: True","False"],["FFlagAudioPlayerLessLoads","audio","Audio Player Less Loads","Roblox default: True","False"],["FFlagRenderClampTrailNode","gfx","Render Clamp Trail Node","Roblox default: True","False"],["FFlagRenderWaterDemoteSHQ","gfx","Render Water Demote SHQ","Roblox default: True","False"],["FFlagShadowFValuesEnabled","light","Shadow F Values Enabled","Roblox default: True","False"],["FFlagTextureTranscoderOpt","gfx","Texture Transcoder Opt","Roblox default: True","False"],["FFlagAudioEngineMixerTime2","audio","Audio Engine Mixer Time2","Roblox default: True","False"],["FFlagFRMBeamSegmentControl","gfx","FRM Beam Segment Control","Roblox default: True","False"],["FFlagGraphicsGLClipControl","gfx","Graphics GL Clip Control","Roblox default: True","False"],["FFlagGraphicsGLTimerQuery2","gfx","Graphics GL Timer Query2","Roblox default: True","False"],["FFlagRenderAPI979Property3","gfx","Render API979 Property3","Roblox default: False","True"],["FFlagTerrainProcessTPAsync","gfx","Terrain Process TP Async","Roblox default: True","False"],["DFFlagNetworkFilterCli194709","net","Network Filter Cli194709","Roblox default: False","True"],["FFlagAudioEngineSleepSystem","audio","Audio Engine Sleep System","Roblox default: True","False"],["FFlagForceMonoAudioEmitters","audio","Force Mono Audio Emitters","Roblox default: True","False"],["FFlagFRMLockstepIncludeMain","gfx","FRM Lockstep Include Main","Roblox default: True","False"],["FFlagRenderViewResetEnabled","gfx","Render View Reset Enabled","Roblox default: True","False"],["FFlagSoundShimAmbientReverb","audio","Sound Shim Ambient Reverb","Roblox default: True","False"],["FFlagVoxelGridNoCacheOnRead","light","Voxel Grid No Cache On Read","Roblox default: True","False"],["DFFlagPhysicsSendHighPriority","perf","Physics Send High Priority","Roblox default: True","False"],["DFFlagRakNetPacketTracingInit","net","Rak Net Packet Tracing Init","Roblox default: True","False"],["FFlagAudioEngineDspEarlyOuts","audio","Audio Engine Dsp Early Outs","Roblox default: True","False"],["FFlagFRMDisableCloudsAtLowQL","gfx","FRM Disable Clouds At Low QL","Roblox default: True","False"],["FFlagNetworkPauseNoAnimation","net","Network Pause No Animation","Roblox default: True","False"],["FFlagRenderConfigureRccForUL","gfx","Render Configure Rcc For UL","Roblox default: True","False"],["FFlagRenderOcclusionQueries2","gfx","Render Occlusion Queries2","Roblox default: True","False"],["FFlagRenderUnifiedLighting16","light","Render Unified Lighting16","Roblox default: True","False"],["DFFlagCSGPublishDedupSolidMesh","gfx","CSG Publish Dedup Solid Mesh","Roblox default: True","False"],["DFFlagDebugVoiceChatDisableDtx","ui","Debug Voice Chat Disable Dtx","Roblox default: False","True"],["DFFlagMeshCompressionTelemetry","gfx","Mesh Compression Telemetry","Roblox default: False","True"],["DFFlagMeshLODClampVertexColors","gfx","Mesh LOD Clamp Vertex Colors","Roblox default: True","False"],["DFFlagRakNetPrioritizedReceive","net","Rak Net Prioritized Receive","Roblox default: True","False"],["DFFlagTaskSchedulerPinArbiters","perf","Task Scheduler Pin Arbiters","Roblox default: False","True"],["DFFlagTexturePackLayerSupport4","gfx","Texture Pack Layer Support4","Roblox default: True","False"],["FFlagFRMDrawModerateQLProfile","gfx","FRM Draw Moderate QL Profile","Roblox default: True","False"],["FFlagFRMLockstepIncludeClouds","gfx","FRM Lockstep Include Clouds","Roblox default: True","False"],["FFlagGraphicsD3D11LogAdapters","gfx","Graphics D3 D11 Log Adapters","Roblox default: True","False"],["FFlagGraphicsGLPerFrameQuery2","gfx","Graphics GL Per Frame Query2","Roblox default: False","True"],["FFlagNetworkBandwidthEnabled2","net","Network Bandwidth Enabled2","Roblox default: True","False"],["FFlagRenderDX11HoldAdapterPtr","gfx","Render DX11 Hold Adapter Ptr","Roblox default: True","False"],["FFlagRenderEditableMeshDecals","gfx","Render Editable Mesh Decals","Roblox default: True","False"],["FFlagRenderHandle406ErrorCode","gfx","Render Handle406 Error Code","Roblox default: True","False"],["FFlagRenderUnifiedLightingNew","light","Render Unified Lighting New","Roblox default: True","False"],["FFlagShadowMapTextureUvOffset","light","Shadow Map Texture Uv Offset","Roblox default: True","False"],["FFlagTexturePackGenRSLThread2","gfx","Texture Pack Gen RSL Thread2","Roblox default: True","False"],["FFlagNetworkEmulationPublicUi2","net","Network Emulation Public Ui2","Roblox default: True","False"],["FFlagRenderLightIndexTexture2D","light","Render Light Index Texture2 D","Roblox default: True","False"],["DFFlagRakNetValidateExtraPadding","net","Rak Net Validate Extra Padding","Roblox default: True","False"],["FFlagAudioGetWorldCFrameEnabled","perf","Audio Get World C Frame Enabled","Roblox default: True","False"],["FFlagStreamingSkipLocalOnlyNOUs","perf","Streaming Skip Local Only NO Us","Roblox default: True","False"],["FFlagStreamingSolverV2Release663","perf","Streaming Solver V2 Release663","Roblox default: True","False"],["FFlagVoxelGridJobsSkipErasedNode","light","Voxel Grid Jobs Skip Erased Node","Roblox default: True","False"],["FFlagVoxelGridModifySkipAirNodes","light","Voxel Grid Modify Skip Air Nodes","Roblox default: True","False"],["DFFlagPhysicsGrowRadiusWithMinArea","perf","Physics Grow Radius With Min Area","Roblox default: True","False"],["DFFlagPhysicsSenderCastsLayOnHands","perf","Physics Sender Casts Lay On Hands","Roblox default: True","False"],["DFFlagStreamingDebugOverlayRefresh","perf","Streaming Debug Overlay Refresh","Roblox default: True","False"],["DFFlagStreamingDebugRadiusOverride","perf","Streaming Debug Radius Override","Roblox default: True","False"],["DFFlagStreamingHandleInvalidValues","perf","Streaming Handle Invalid Values","Roblox default: False","True"],["FFlagStreamingSetRemoveNonSpatial","perf","Streaming Set Remove Non Spatial","Roblox default: True","False"],["FFlagTaskSchedulerDetachArbiters2","perf","Task Scheduler Detach Arbiters2","Roblox default: False","True"],["FFlagTerrainShadowSkirtMainCamera","light","Terrain Shadow Skirt Main Camera","Roblox default: True","False"],["DFFlagPhysicsBroadphaseCastDispatch","perf","Physics Broadphase Cast Dispatch","Roblox default: True","False"],["DFFlagStreamingHandleInvalidValues2","perf","Streaming Handle Invalid Values2","Roblox default: True","False"],["FFlagNetworkSchemaSupportsUserType","net","Network Schema Supports User Type","Roblox default: True","False"],["FFlagStreamingObserverUsesOctree11","perf","Streaming Observer Uses Octree11","Roblox default: True","False"],["FFlagVoxelGridRejectOutOfTreeCodes","light","Voxel Grid Reject Out Of Tree Codes","Roblox default: True","False"],["DFFlagForceOneSdfBucketForTextShadow","light","Force One Sdf Bucket For Text Shadow","Roblox default: True","False"],["DFFlagRakNetDoBlockingIoWithTimeouts","net","Rak Net Do Blocking Io With Timeouts","Roblox default: True","False"],["FFlagDisableAppLaunchFlowThrottling","perf","Disable App Launch Flow Throttling","Roblox default: False","True"],["FFlagPhysicsBroadphaseTelemetrySink","perf","Physics Broadphase Telemetry Sink","Roblox default: True","False"],["FFlagSkyboxOrientationUpdatesEnvMap","light","Skybox Orientation Updates Env Map","Roblox default: False","True"],["FFlagStreamingModuleInEngineContext","perf","Streaming Module In Engine Context","Roblox default: True","False"],["FFlagTaskSchedulerRescheduleAllowed","perf","Task Scheduler Reschedule Allowed","Roblox default: True","False"],["FFlagVoxelGridV2ValidateChunkHeader","light","Voxel Grid V2 Validate Chunk Header","Roblox default: True","False"],["DFFlagNetworkEmulationConfigTelemetry","net","Network Emulation Config Telemetry","Roblox default: True","False"],["DFFlagNetworkLogFdCountOnConnectError","net","Network Log Fd Count On Connect Error","Roblox default: True","False"],["DFFlagRakNetEnsureAckSendLoopIsFinite","net","Rak Net Ensure Ack Send Loop Is Finite","Roblox default: True","False"],["DFFlagStreamingIntegrityExtentsCheck2","perf","Streaming Integrity Extents Check2","Roblox default: True","False"],["FFlagRenderPointLightShadowPrecision","light","Render Point Light Shadow Precision","Roblox default: True","False"],["FFlagStreamingFocusDeadCharacterHead","perf","Streaming Focus Dead Character Head","Roblox default: True","False"],["DFFlagNetworkStreamUnderflowProtection","net","Network Stream Underflow Protection","Roblox default: True","False"],["DFFlagRakNetCapSplitPacketAllocationV2","net","Rak Net Cap Split Packet Allocation V2","Roblox default: True","False"],["DFFlagStreamingClientAddIntegrityMode2","perf","Streaming Client Add Integrity Mode2","Roblox default: False","True"],["DFFlagStreamingClientAddIntegrityMode3","perf","Streaming Client Add Integrity Mode3","Roblox default: True","False"],["FFlagPhysicsNarrowphaseBallBallKernel","perf","Physics Narrowphase Ball Ball Kernel","Roblox default: True","False"],["FFlagPhysicsNarrowphaseBallPolyKernel","perf","Physics Narrowphase Ball Poly Kernel","Roblox default: True","False"],["FFlagStreamingPauseUIAnalyticsEnabled","perf","Streaming Pause UI Analytics Enabled","Roblox default: True","False"],["FFlagVoxelJobManagerPersistentJobPool","light","Voxel Job Manager Persistent Job Pool","Roblox default: True","False"],["DFFlagDebugSimParentPrimReplicationRoot","net","Debug Sim Parent Prim Replication Root","Roblox default: False","True"],["FFlagDisableEventIngestLegacyTelemetry","priv","Disable Event Ingest Legacy Telemetry","Roblox default: True","False"],["FFlagDisableLargeReplicatorServerPatch","net","Disable Large Replicator Server Patch","Roblox default: True","False"],["FFlagLightGridCPUShadowMaskBoundsCheck","light","Light Grid CPU Shadow Mask Bounds Check","Roblox default: True","False"],["FFlagStreamingSetExtentsAllocationFree","perf","Streaming Set Extents Allocation Free","Roblox default: True","False"],["DFFlagDebugRccLinuxMSTTEnableOnThreshold","net","Debug Rcc Linux MSTT Enable On Threshold","Roblox default: True","False"],["DFFlagShadowMapCacheScrollProfilerTokens","light","Shadow Map Cache Scroll Profiler Tokens","Roblox default: True","False"],["FFlagDisableWindowsAccessibilityHotkeys","ui","Disable Windows Accessibility Hotkeys","Roblox default: True","False"],["DFFlagRakNetRejectUnalignedSplitFragments","net","Rak Net Reject Unaligned Split Fragments","Roblox default: True","False"],["DFFlagRakNetValidateRbxOpenRequest2BoxSize","net","Rak Net Validate Rbx Open Request2 Box Size","Roblox default: True","False"],["DFFlagRenderBloomMakeResolutionIndependent","light","Render Bloom Make Resolution Independent","Roblox default: True","False"],["FFlagAudioEmitterListenerCheckCameraFirst","ui","Audio Emitter Listener Check Camera First","Roblox default: True","False"],["FFlagAudioEngineFasterDspConnectionLookup","net","Audio Engine Faster Dsp Connection Lookup","Roblox default: True","False"],["FFlagDisableAppInitializerLegacyTelemetry","priv","Disable App Initializer Legacy Telemetry","Roblox default: True","False"],["FFlagDisableFullscreenToastWhenNotPointer","ui","Disable Fullscreen Toast When Not Pointer","Roblox default: True","False"],["FFlagDisableGoogleAnalyticsErrorReporting","priv","Disable Google Analytics Error Reporting","Roblox default: True","False"],["FFlagRakNetPerConnectionHandshakePassword","net","Rak Net Per Connection Handshake Password","Roblox default: True","False"],["FFlagDebugWriteDataModelTaskTelemetryToLog","priv","Debug Write Data Model Task Telemetry To Log","Roblox default: True","False"],["FFlagLightGuidesSupportDetachedAttachments","light","Light Guides Support Detached Attachments","Roblox default: True","False"],["FFlagVoxelGridDownsampleMarksFragmentCache","light","Voxel Grid Downsample Marks Fragment Cache","Roblox default: True","False"],["DFFlagRenderSunRaysMakeResolutionIndependent","light","Render Sun Rays Make Resolution Independent","Roblox default: True","False"],["FFlagShadowSpotDecreaseDirectionalTolerance","light","Shadow Spot Decrease Directional Tolerance","Roblox default: True","False"],["DFFlagRakNetDecoupleRecvAndUpdateLoopShutdown","net","Rak Net Decouple Recv And Update Loop Shutdown","Roblox default: True","False"],["DFFlagVoxelGridSerializeRunsPendingDownsample","light","Voxel Grid Serialize Runs Pending Downsample","Roblox default: True","False"],["DFFlagNetworkFilterRejectSandboxedToolReparent","net","Network Filter Reject Sandboxed Tool Reparent","Roblox default: True","False"],["DFFlagRenderDecoupleShadingDistanceFromShadows","light","Render Decouple Shading Distance From Shadows","Roblox default: True","False"],["DFFlagVoxelGridLeanDMOldGridBackCompatHardened","light","Voxel Grid Lean DM Old Grid Back Compat Hardened","Roblox default: True","False"],["DFFlagRenderShadowMapInvertChartProcessingOrder","light","Render Shadow Map Invert Chart Processing Order","Roblox default: True","False"],["FFlagDisableRCCJobProfilingInfoLegacyTelemetry","priv","Disable RCC Job Profiling Info Legacy Telemetry","Roblox default: True","False"],["FFlagRenderRemoveDefaultCompatibilityLighting4","light","Render Remove Default Compatibility Lighting4","Roblox default: True","False"],["DFFlagDebugRakPeerReceiveCountDistributedPackets","net","Debug Rak Peer Receive Count Distributed Packets","Roblox default: True","False"],["DFFlagDisableBodyColorsBehaviorDuringReplication","net","Disable Body Colors Behavior During Replication","Roblox default: True","False"],["FFlagDisableRobloxExplorerWidgetLegacyTelemetry","priv","Disable Roblox Explorer Widget Legacy Telemetry","Roblox default: True","False"],["FFlagLightsAndEmittersFollowDetachedAttachments","light","Lights And Emitters Follow Detached Attachments","Roblox default: True","False"],["FFlagRenderUnifiedLightingForwardCompatibleRbxl2","light","Render Unified Lighting Forward Compatible Rbxl2","Roblox default: False","True"],["FFlagVoxelGridDownsampleRefetchChunkAfterProducer","light","Voxel Grid Downsample Refetch Chunk After Producer","Roblox default: True","False"],["FFlagDisableChatWindowRerenderOnPlayerJoinAndLeave","ui","Disable Chat Window Rerender On Player Join And Leave","Roblox default: True","False"],["FFlagDisableModelingServiceRegisterLegacyTelemetry","priv","Disable Modeling Service Register Legacy Telemetry","Roblox default: True","False"],["DFFlagRakNetUnblockSelectOnShutdownByWritingToSocket","net","Rak Net Unblock Select On Shutdown By Writing To Socket","Roblox default: False","True"],["DFIntChatCap","ui","Chat Cap","Roblox default: 100","100"],["DFIntChatTime","ui","Chat Time","Roblox default: 10","10"],["DFIntCanHideGuiGroupId","ui","Can Hide Gui Group Id","Roblox default: 4358041","4358041"],["DFIntChatFloodCheckLimit","ui","Chat Flood Check Limit","Roblox default: 3","3"],["FIntTM2ShadowMapMaxMips","light","TM2 Shadow Map Max Mips","Roblox default: 11","11"],["DFIntPresetChatCooldownMs","ui","Preset Chat Cooldown Ms","Roblox default: 4500","4500"],["FIntWidgetListWindowSize","ui","Widget List Window Size","Roblox default: 5","5"],["FIntUILessTooltipDuration","ui","UI Less Tooltip Duration","Roblox default: 10","10"],["DFIntVoiceChatJoinTimeoutMs","ui","Voice Chat Join Timeout Ms","Roblox default: 120000","120000"],["DFIntVoiceChatMaxAvgBitrate","ui","Voice Chat Max Avg Bitrate","Roblox default: 26000","26000"],["FIntSpatialUIPanelDistance","ui","Spatial UI Panel Distance","Roblox default: 100","100"],["FIntSpatialUIResolutionScale","ui","Spatial UI Resolution Scale","Roblox default: 400","400"],["DFIntSimCSGClosedVoxelMaxCount","light","Sim CSG Closed Voxel Max Count","Roblox default: 128","128"],["DFIntSimModelLodVoxelNumPerAxis","light","Sim Model Lod Voxel Num Per Axis","Roblox default: 16","16"],["FIntAppChatSwipeStartThreshold","ui","App Chat Swipe Start Threshold","Roblox default: 25","25"],["DFIntChatFloodCheckExpirySeconds","ui","Chat Flood Check Expiry Seconds","Roblox default: 120","120"],["DFIntVoiceChatCheckMicActivityMs","ui","Voice Chat Check Mic Activity Ms","Roblox default: 150","150"],["FIntMenuOfferTooltipShowDelayMs","ui","Menu Offer Tooltip Show Delay Ms","Roblox default: 500","500"],["FIntWindowsTouchCheckMinTouches","ui","Windows Touch Check Min Touches","Roblox default: 3","3"],["FIntAppChatSwipeMaxVerticalDrift","ui","App Chat Swipe Max Vertical Drift","Roblox default: 10000","10000"],["FIntExpChatWindowScrollV2Debounce","ui","Exp Chat Window Scroll V2 Debounce","Roblox default: 400","400"],["FIntExpChatWindowScrollV3Debounce","ui","Exp Chat Window Scroll V3 Debounce","Roblox default: 400","400"],["DFIntExpChatRephraseSettingMaxRetries","ui","Exp Chat Rephrase Setting Max Retries","Roblox default: 15","15"],["DFIntVoiceChatTurnAuthRefreshBufferMs","ui","Voice Chat Turn Auth Refresh Buffer Ms","Roblox default: 900000","900000"],["FIntSmoothMouseSpringFrequencyTenths","ui","Smooth Mouse Spring Frequency Tenths","Roblox default: 45","45"],["DFIntVoiceChatCullingMaxAudibleStreams","ui","Voice Chat Culling Max Audible Streams","Roblox default: 100","100"],["FIntVoiceChatCullingJobStepIntervalMs","ui","Voice Chat Culling Job Step Interval Ms","Roblox default: 33","33"],["FIntAppChatVerticalConstraintThreshold","ui","App Chat Vertical Constraint Threshold","Roblox default: 360","360"],["DFIntLmsDisableReportingHundredthPercent","priv","Lms Disable Reporting Hundredth Percent","Roblox default: 10000","10000"],["DFIntVoiceChatRetryBackoffInitialDelayMs","ui","Voice Chat Retry Backoff Initial Delay Ms","Roblox default: 10000","10000"],["FIntAppNotificationHighVolumePercentage","ui","App Notification High Volume Percentage","Roblox default: 17","17"],["DFIntCountOldChatAPIUsageHundrethsPercent","ui","Count Old Chat API Usage Hundreths Percent","Roblox default: 0","0"],["FIntChatInterventionUIRateLimitWindowSec","ui","Chat Intervention UI Rate Limit Window Sec","Roblox default: 5","5"],["FIntFullscreenTitleBarTriggerDelayMillis","ui","Fullscreen Title Bar Trigger Delay Millis","Roblox default: 500","500"],["DFIntVoiceChatCullingTimedLatchThresholdMs","ui","Voice Chat Culling Timed Latch Threshold Ms","Roblox default: 5000","5000"],["FIntOccupancyVoxelizationThreadStackBytes","light","Occupancy Voxelization Thread Stack Bytes","Roblox default: 262144","262144"],["DFIntUIShadowHighTessellationRadiusThreshold","light","UI Shadow High Tessellation Radius Threshold","Roblox default: 50","50"],["FIntVideoCaptureExposureThrottleHundrethsPercent","light","Video Capture Exposure Throttle Hundreths Percent","Roblox default: 10000","10000"],["FFlagUIShadow","light","UI Shadow","Roblox default: True","False"],["FFlagUIShadowInset","light","UI Shadow Inset","Roblox default: True","False"],["FFlagSlimCastShadows","light","Slim Cast Shadows","Roblox default: True","False"],["FFlagUIShadowKnockout","light","UI Shadow Knockout","Roblox default: True","False"],["DFFlagLmsDisableReporting2","priv","Lms Disable Reporting2","Roblox default: True","False"],["FFlagEnableDebugCtrTelemetry","priv","Enable Debug Ctr Telemetry","Roblox default: True","False"],["FFlagEnableMoreCtrDebuggingTelemetry","priv","Enable More Ctr Debugging Telemetry","Roblox default: True","False"],["DFFlagSusBumpTelemetryDisableBumpEventsV1","priv","Sus Bump Telemetry Disable Bump Events V1","Roblox default: True","False"],["FFlagPerformanceControlLmkdDebugReporting","priv","Performance Control Lmkd Debug Reporting","Roblox default: True","False"]];
+EXTRA.forEach(function (a) { if (BYKEY[a[0]]) return; var f = { k: a[0], c: a[1], n: a[2], d: a[3], v: a[4], x: 1 }; CAT.push(f); BYKEY[f.k] = f; });
+
+var typeOf = function (k) {
+  if (/^(D|S)?FFlag/.test(k)) return 'b';
+  if (/^(D|S)?FInt|^(D|S)?FLog/.test(k)) return 'i';
+  if (/^(D|S)?FString/.test(k)) return 's';
+  return '';
+};
+var TYLBL = { b: 'BOOL', i: 'INT', s: 'STR', '': '?' };
+
+var merge = function () { var o = {}; for (var i = 0; i < arguments.length; i++) for (var k in arguments[i]) o[k] = arguments[i][k]; return o; };
+var only = function (map, keep) {
+  var add = {}, del = [];
+  for (var id in map) { if (id === keep) add[map[id]] = 'True'; else del.push(map[id]); }
+  return { add: add, del: del };
+};
+var API = { d3d11: 'FFlagDebugGraphicsPreferD3D11', d3d10: 'FFlagDebugGraphicsPreferD3D11FL10', vulkan: 'FFlagDebugGraphicsPreferVulkan', opengl: 'FFlagDebugGraphicsPreferOpenGL' };
+var APILBL = { auto: 'Auto', d3d11: 'DX11', d3d10: 'DX10', vulkan: 'Vulkan', opengl: 'OpenGL' };
+var LIGHT = { voxel: 'DFFlagDebugRenderForceTechnologyVoxel', shadowmap: 'FFlagDebugForceFutureIsBrightPhase2', future: 'FFlagDebugForceFutureIsBrightPhase3' };
+var GRASS = { FIntFRMMinGrassDistance: '0', FIntFRMMaxGrassDistance: '0', FIntRenderGrassDetailStrands: '0' };
+var LOD0 = { DFIntCSGLevelOfDetailSwitchingDistance: '0', DFIntCSGLevelOfDetailSwitchingDistanceL12: '0', DFIntCSGLevelOfDetailSwitchingDistanceL23: '0', DFIntCSGLevelOfDetailSwitchingDistanceL34: '0' };
+var TELE = {}; CAT.forEach(function (f) { if (f.c === 'priv' && !f.x) TELE[f.k] = 'True'; });
+var UNCAP = { DFIntTaskSchedulerTargetFps: '9999', FFlagTaskSchedulerLimitTargetFpsTo2402: 'False' };
+var LOWTEX = { DFFlagTextureQualityOverrideEnabled: 'True', DFIntTextureQualityOverride: '0', FIntDebugTextureManagerSkipMips: '2' };
+
+var FX = {
+  normal: { add: {}, del: ['DFIntDebugFRMQualityLevelOverride'] },
+  reduced: { add: { FFlagDisablePostFx: 'True', DFIntDebugFRMQualityLevelOverride: '5' }, del: [] },
+  min: { add: { FFlagDisablePostFx: 'True', DFIntDebugFRMQualityLevelOverride: '1', FIntRenderShadowIntensity: '0', FIntDebugForceMSAASamples: '0' },
+         del: [LIGHT.shadowmap, LIGHT.future] }
+};
+
+var PRESETS = [
+  { id: 'ultra', n: 'Ultra Perf', fx: 'min',
+    add: merge(UNCAP, FX.min.add, LOWTEX, GRASS, LOD0, { FFlagHandleAltEnterFullscreenManually: 'False', FFlagDebugSkyGray: 'True', FIntGrassMovementReducedMotionFactor: '0', FFlagDebugGraphicsPreferD3D11: 'True', FFlagDisablePostFx: 'True', FIntDebugForceMSAASamples: '0', FIntDebugTextureManagerSkipMips: '4' }, TELE, only(LIGHT, 'voxel').add),
+    del: only(API, 'd3d11').del.concat(only(LIGHT, 'voxel').del) },
+  { id: 'oldschool', n: 'Old School', fx: 'min',
+    add: merge(UNCAP, FX.min.add, LOWTEX, GRASS, { FFlagDebugSkyGray: 'True', FIntGrassMovementReducedMotionFactor: '0' }, only(LIGHT, 'voxel').add),
+    del: only(LIGHT, 'voxel').del },
+  { id: 'clean', n: 'Clean Combat', fx: 'min', add: merge(UNCAP, FX.min.add, GRASS), del: FX.min.del },
+  { id: 'comp', n: 'Competitive',
+    add: merge(UNCAP, { FFlagHandleAltEnterFullscreenManually: 'False', FFlagDisablePostFx: 'True', FIntDebugForceMSAASamples: '0', FIntGrassMovementReducedMotionFactor: '0' }, GRASS, only(API, 'd3d11').add),
+    del: only(API, 'd3d11').del },
+  { id: 'potato', n: 'Low-end PC',
+    add: merge(UNCAP, LOWTEX, GRASS, LOD0, { FFlagDisablePostFx: 'True', FIntDebugForceMSAASamples: '0', DFIntDebugFRMQualityLevelOverride: '1', FIntRenderShadowIntensity: '0', FFlagDebugSkyGray: 'True' }, only(API, 'd3d11').add),
+    del: only(API, 'd3d11').del },
+  { id: 'max', n: 'Max Quality',
+    add: merge({ DFIntTaskSchedulerTargetFps: '240', FIntDebugForceMSAASamples: '4', DFFlagTextureQualityOverrideEnabled: 'True', DFIntTextureQualityOverride: '3', DFIntDebugFRMQualityLevelOverride: '21' }, only(LIGHT, 'future').add),
+    del: ['FFlagDisablePostFx', 'FIntDebugTextureManagerSkipMips', 'FFlagDebugSkyGray', 'FIntRenderShadowIntensity'].concat(Object.keys(GRASS), Object.keys(LOD0), only(LIGHT, 'future').del) },
+  { id: 'priv', n: 'No Telemetry', add: TELE, del: [] }
+];
+
+function setFlags(add, del, replace) {
+  add = add || {}; del = del || [];
+  if (replace) S.flags = {};
+  del.forEach(function (k) { delete S.flags[k]; });
+  for (var k in add) S.flags[k] = String(add[k]);
+  if (S.running) { S.pending = true; renderBanner(); }
+  renderFlagsUI();
+  post({ t: 'set_flags', flags: add, del: del, replace: !!replace });
+}
+
+var _tt;
+window.ST = {
+  init: function (d) {
+    for (var k in d) S[k] = d[k];
+    xhLoadSaved();
+    applyTheme(S.theme);
+    applyFont('system');
+    applyBg();
+    $('place').value = S.last_place || '';
+    renderAll();
+  },
+  flags: function (f, status) {
+    S.flags = f || {};
+    if (status) setWriteStatus(status);
+    var a = document.activeElement;
+    if (a && a.closest && a.closest('#flist')) { renderCounts(); return; }
+    renderFlagsUI();
+  },
+  installs: function (d) { S.installs = d.installs; S.version = d.version; S.source = d.source; renderStatus(); renderInstalls(); },
+  bg: function (d) { S.bg = d.bg; S.bg_video = d.bg_video; applyBg(true); },
+  running: function (n) { S.count = +n || 0; S.running = S.count > 0; if (!S.running) S.pending = false; renderStatus(); renderBanner(); },
+  multi: function (on) { S.multi_instance = !!on; renderSettings(); renderStatus(); },
+  proto: function (on) { S.protocol = !!on; renderSettings(); },
+  boot: function (on) { S.start_with_windows = !!on; renderSettings(); },
+  gfont: function (name) { S.game_font = name || ''; renderSettings(); },
+  dsound: function (name) { S.death_sound = name || ''; renderSettings(); },
+  profiles: function (list) { S.profiles = list || []; renderProfiles(); },
+  sessions: function (list) { S.sessions = list || []; renderSessions(); },
+  launched: function (ok) {
+    S.pending = false; renderBanner();
+    $('btn-launch').disabled = false; $('btn-join').disabled = false; renderStatus();
+    toast(ok ? 'Launching Roblox' : 'Could not launch Roblox');
+  },
+  wstate: function (max) {
+    document.documentElement.classList.toggle('wmax', !!max);
+    $('maxico').innerHTML = max
+      ? '<path d="M2.5 2.5V.5h7v7h-2" fill="none" stroke="currentColor" stroke-width="1.1"/><rect x=".5" y="2.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1.1"/>'
+      : '<rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.1"/>';
+  },
+  toast: function (m) { toast(m); }
+};
+function toast(m) {
+  var t = $('toast'); t.textContent = m; t.classList.add('on');
+  clearTimeout(_tt); _tt = setTimeout(function () { t.classList.remove('on'); }, 2400);
+}
+function setWriteStatus(s) {
+  var dot = $('wdot'), txt = $('wtxt'), straps = s.straps || [];
+  $('wstat').title = '';
+  if (s.off) { dot.className = 'dot'; txt.textContent = 'Auto-apply off'; }
+  else if (!s.ok) { dot.className = 'dot warn'; txt.textContent = 'Write error'; $('wstat').title = s.err || ''; }
+  else if (!s.n && !straps.length) { dot.className = 'dot warn'; txt.textContent = 'No install found'; }
+  else { dot.className = 'dot ok'; txt.textContent = 'Applied · ' + s.n + (s.n > 1 ? ' installs' : ' install') + (straps.length ? ' + ' + straps.join(' + ') : ''); }
+  if (s.cap_err) toast('Game settings not updated: ' + s.cap_err);
+  renderHomeStats();
+}
+
+function renderAll() { renderStatus(); renderFlagsUI(); renderSettings(); renderInstalls(); renderThemes(); renderProfiles(); }
+function renderProfiles() {
+  var list = S.profiles || [];
+  $('profs').innerHTML = list.length ? list.map(function (n) {
+    return '<div class="pchip"><span data-prof="' + esc(n) + '">' + esc(n) + '</span><button class="x" data-profdel="' + esc(n) + '" title="Delete"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 2l8 8M10 2l-8 8"/></svg></button></div>';
+  }).join('') : '<span style="font-size:11.5px;color:var(--muted)">No profiles yet — set your flags, name it and save.</span>';
+}
+function renderFlagsUI() { renderCounts(); renderQuick(); renderActive(); renderLib(); renderHomeStats(); }
+
+function renderStatus() {
+  var dot = $('sdot'), txt = $('stxt');
+  $('rundot').classList.toggle('hidden', !S.running);
+  if (!$('btn-launch').disabled) $('ltxt').textContent = S.running && !S.multi_instance ? 'Restart' : 'Play';
+  if (S.running) { dot.className = 'dot run'; txt.textContent = 'Running' + (S.count > 1 ? ' · ' + S.count : ''); }
+  else if (S.version) { dot.className = 'dot ok'; txt.textContent = 'Ready · ' + S.version; }
+  else { dot.className = 'dot warn'; txt.textContent = 'Roblox not found'; }
+  $('st-inst').textContent = (S.installs || []).length;
+}
+function renderBanner() { $('rbanner').classList.toggle('hidden', !(S.running && S.pending)); }
+function renderCounts() {
+  var n = Object.keys(S.flags).length;
+  $('n-active').textContent = n; $('st-flags').textContent = n; $('n-lib').textContent = CAT.length;
+}
+function curFps() { var v = S.flags.DFIntTaskSchedulerTargetFps; return v === undefined ? 'auto' : String(v); }
+function curOf(map) { for (var id in map) if (isTrue(S.flags[map[id]])) return id; return 'auto'; }
+function renderHomeStats() {
+  var f = curFps(); $('st-fps').textContent = f === 'auto' ? 'Auto' : (+f >= 1000 ? '∞' : f);
+  $('st-api').textContent = APILBL[curOf(API)];
+}
+
+function seg(el, opts, cur, onPick) {
+  el.innerHTML = opts.map(function (o) { return '<button data-v="' + esc(o[0]) + '"' + (o[0] === cur ? ' class="on"' : '') + '>' + esc(o[1]) + '</button>'; }).join('');
+  el.onclick = function (e) { var b = e.target.closest('button'); if (b) onPick(b.dataset.v); };
+}
+var FPSOPT = [['auto', 'Auto'], ['60', '60'], ['144', '144'], ['165', '165'], ['240', '240'], ['360', '360'], ['9999', '∞']];
+var TOGGLES = [
+  { id: 'postfx', n: 'No post effects', on: { FFlagDisablePostFx: 'True' } },
+  { id: 'grass', n: 'No grass', on: GRASS },
+  { id: 'sky', n: 'Gray sky', on: { FFlagDebugSkyGray: 'True' } },
+  { id: 'full', n: 'Exclusive fullscreen', on: { FFlagHandleAltEnterFullscreenManually: 'False' } },
+  { id: 'shadow', n: 'No shadows', on: { FIntRenderShadowIntensity: '0' } },
+  { id: 'mips', n: 'Low-res textures', on: { FIntDebugTextureManagerSkipMips: '2' } },
+  { id: 'lod', n: 'Minimum mesh LOD', on: LOD0 },
+  { id: 'tele', n: 'No telemetry', on: TELE }
+];
+var togOn = function (t) { return Object.keys(t.on).every(function (k) { return has(k) && String(S.flags[k]).toLowerCase() === String(t.on[k]).toLowerCase(); }); };
+var presetOn = function (p) { return Object.keys(p.add).every(function (k) { return S.flags[k] === p.add[k]; }) && p.del.every(function (k) { return !has(k); }); };
+
+function renderQuick() {
+  $('presets').innerHTML = PRESETS.map(function (p) {
+    var on = presetOn(p);
+    return '<button class="card preset' + (on ? ' on' : '') + '" data-preset="' + p.id + '"><div class="pn">' + esc(p.n) + '</div><div class="pc">' + (on ? 'Active' : Object.keys(p.add).length + ' flags') + '</div></button>';
+  }).join('');
+  var f = curFps(), known = FPSOPT.some(function (o) { return o[0] === f; });
+  seg($('q-fps'), FPSOPT, known ? f : '', setFps);
+  if (document.activeElement !== $('q-fps-c')) $('q-fps-c').value = known ? '' : f;
+  seg($('q-api'), [['auto', 'Auto'], ['d3d11', 'DX11'], ['d3d10', 'DX10'], ['vulkan', 'Vulkan'], ['opengl', 'OpenGL']], curOf(API), function (v) {
+    var o = only(API, v); setFlags(o.add, o.del);
+  });
+  seg($('q-fx'), [['normal', 'Normal'], ['reduced', 'Reduced'], ['min', 'Minimal']], S.combat_fx || 'normal', setFx);
+  seg($('q-light'), [['auto', 'Auto'], ['voxel', 'Voxel'], ['shadowmap', 'ShadowMap'], ['future', 'Future']], curOf(LIGHT), function (v) {
+    var o = only(LIGHT, v); setFlags(o.add, o.del);
+  });
+  var m = has('FIntDebugForceMSAASamples') ? String(S.flags.FIntDebugForceMSAASamples) : 'auto';
+  seg($('q-msaa'), [['auto', 'Auto'], ['0', 'Off'], ['1', '1x'], ['2', '2x'], ['4', '4x'], ['8', '8x']], m, function (v) {
+    v === 'auto' ? setFlags({}, ['FIntDebugForceMSAASamples']) : setFlags({ FIntDebugForceMSAASamples: v });
+  });
+  var tx = isTrue(S.flags.DFFlagTextureQualityOverrideEnabled) && has('DFIntTextureQualityOverride') ? String(S.flags.DFIntTextureQualityOverride) : 'auto';
+  seg($('q-tex'), [['auto', 'Auto'], ['0', 'Low'], ['1', 'Medium'], ['2', 'High'], ['3', 'Max']], tx, function (v) {
+    v === 'auto' ? setFlags({}, ['DFFlagTextureQualityOverrideEnabled', 'DFIntTextureQualityOverride'])
+      : setFlags({ DFFlagTextureQualityOverrideEnabled: 'True', DFIntTextureQualityOverride: v });
+  });
+  var lvl = parseInt(S.flags.DFIntDebugFRMQualityLevelOverride, 10) || 0;
+  $('q-lvl').value = lvl; $('q-lvl-v').textContent = lvl ? String(lvl) : 'Auto';
+  $('q-toggles').innerHTML = TOGGLES.map(function (t) {
+    return '<div class="row"><div class="lbl"><b>' + esc(t.n) + '</b></div><div class="tog' + (togOn(t) ? ' on' : '') + '" data-tg="' + t.id + '"></div></div>';
+  }).join('');
+}
+function setFx(v) {
+  if (!FX[v]) return;
+  S.combat_fx = v;
+  post({ t: 'opt', key: 'combat_fx', value: v });
+  setFlags(FX[v].add, FX[v].del);
+}
+function setFps(v) {
+  if (v === 'auto') return setFlags({}, ['DFIntTaskSchedulerTargetFps', 'FFlagTaskSchedulerLimitTargetFpsTo2402']);
+  var n = parseInt(v, 10); if (!(n > 0)) return toast('Invalid FPS value');
+  var add = { DFIntTaskSchedulerTargetFps: String(n) };
+  if (n > 240) add.FFlagTaskSchedulerLimitTargetFpsTo2402 = 'False';
+  setFlags(add, n > 240 ? [] : ['FFlagTaskSchedulerLimitTargetFpsTo2402']);
+}
+
+function valueEditor(k, v) {
+  if (typeOf(k) === 'b' && (isTrue(v) || String(v).toLowerCase() === 'false'))
+    return '<div class="tog' + (isTrue(v) ? ' on' : '') + '" data-fk="' + esc(k) + '"></div>';
+  return '<input class="fv mono" data-fk="' + esc(k) + '" value="' + esc(v) + '" spellcheck="false">';
+}
+var DEL_ICON = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
+function renderActive() {
+  var q = ($('q-active').value || '').toLowerCase();
+  var keys = Object.keys(S.flags).sort().filter(function (k) {
+    var c = BYKEY[k]; return !q || k.toLowerCase().indexOf(q) >= 0 || (c && c.n.toLowerCase().indexOf(q) >= 0);
+  });
+  if (!keys.length) { $('flist').innerHTML = '<div class="empty">' + (q ? 'No results' : 'No flags') + '</div>'; return; }
+  $('flist').innerHTML = keys.map(function (k) {
+    var c = BYKEY[k], t = typeOf(k);
+    return '<div class="fr"><span class="ty ' + t + '">' + TYLBL[t] + '</span><div class="fk"><div class="k mono">' + esc(k) + '</div>' + (c ? '<div class="d">' + esc(c.n) + '</div>' : '') + '</div>' + valueEditor(k, S.flags[k]) +
+      '<button class="ib del" data-del="' + esc(k) + '" title="Remove">' + DEL_ICON + '</button></div>';
+  }).join('');
+}
+var libCat = 'all';
+function renderLib() {
+  $('cats').innerHTML = [['all', 'All']].concat(Object.keys(CATS).map(function (c) { return [c, CATS[c]]; }))
+    .map(function (c) { return '<button class="cat' + (c[0] === libCat ? ' on' : '') + '" data-cat="' + c[0] + '">' + esc(c[1]) + '</button>'; }).join('');
+  var q = ($('q-lib').value || '').toLowerCase();
+  var list = CAT.filter(function (f) {
+    return (libCat === 'all' || f.c === libCat) && (!q || (f.k + ' ' + f.n).toLowerCase().indexOf(q) >= 0);
+  });
+  $('llist').innerHTML = list.length ? list.map(function (f) {
+    var t = typeOf(f.k), on = has(f.k);
+    return '<div class="fr"' + (f.d ? ' title="' + esc(f.d) + '"' : '') + '><span class="ty ' + t + '">' + TYLBL[t] + '</span><div class="fk"><div class="k" style="font-weight:600">' + esc(f.n) + '</div><div class="d mono">' + esc(f.k) + '</div></div>' +
+      (on ? '<span class="added">' + esc(S.flags[f.k]) + '</span><button class="ib del" style="opacity:1" data-del="' + esc(f.k) + '" title="Remove">' + DEL_ICON + '</button>'
+          : '<button class="btn" data-libadd="' + esc(f.k) + '">+ ' + esc(f.v) + '</button>') + '</div>';
+  }).join('') : '<div class="empty">No results</div>';
+}
+
+var THEMES = [
+  { id: 'noir', n: 'Black', bg: '#000', p: '#111', a: '#f2f2f2' },
+  { id: 'graphite', n: 'Graphite', bg: '#18191b', p: '#25262a', a: '#c9ced6' },
+  { id: 'minuit', n: 'Midnight', bg: '#060a12', p: '#0f1626', a: '#8fb0ff' },
+  { id: 'rose', n: 'Rose', bg: '#0c0609', p: '#1b0c14', a: '#ff9ccf' },
+  { id: 'papier', n: 'Paper', bg: '#f5f4f0', p: '#dad8d2', a: '#111' }
+];
+function renderThemes() {
+  $('themes').innerHTML = THEMES.map(function (t) {
+    return '<button class="th' + (t.id === S.theme ? ' on' : '') + '" data-th="' + t.id + '"><div class="pv" style="background:' + t.bg + '"><i style="width:40%;background:' + t.a + '"></i><i style="width:25%;background:' + t.p + '"></i></div><div class="nm">' + esc(t.n) + '</div></button>';
+  }).join('');
+}
+function applyTheme(id) { document.documentElement.dataset.theme = id; S.theme = id; renderThemes(); }
+var FONTS = {
+  system: '"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif',
+  rounded: '"Segoe UI Variable Display","Nirmala UI","Segoe UI",sans-serif',
+  mono: '"Cascadia Mono","Cascadia Code",Consolas,ui-monospace,monospace',
+  serif: 'Georgia,Cambria,"Times New Roman",serif',
+  bahn: 'Bahnschrift,"DIN","Segoe UI",sans-serif',
+  comic: '"Comic Sans MS","Segoe Print",cursive'
+};
+var FONTLBL = [['system', 'System'], ['rounded', 'Rounded'], ['mono', 'Mono'], ['serif', 'Serif'], ['bahn', 'Bahn'], ['comic', 'Comic']];
+function applyFont(id) {
+  S.font = FONTS[id] ? id : 'system';
+  document.documentElement.style.setProperty('--font', FONTS[S.font]);
+}
+function setFont(id) { applyFont(id); renderSettings(); post({ t: 'font', id: id }); }
+var XH_STYLES = [['cross', 'Cross'], ['crossdot', 'Cross + dot'], ['plus', 'Plus'], ['t', 'T-shape'], ['x', 'X'],
+  ['dot', 'Dot'], ['circle', 'Circle'], ['circledot', 'Ring + dot'], ['image', 'Image'], ['hidden', 'Hidden']];
+var XH_COLORS = ['#ffffff', '#00ff66', '#00e5ff', '#ff2d55', '#ffd60a', '#ff00ff', '#000000'];
+function xhDefaults() {
+  return { style: 'cross', color: '#00ff66', size: 7, thick: 2, gap: 3, dot: 2, alpha: 100, outline: true,
+    img: '', imgName: '', isize: 32, target: 'lock' };
+}
+var XH_TARGETS = [['lock', 'Shift-lock'], ['cursor', 'Cursor'], ['both', 'Both']];
+var XH_TARGET_D = { lock: 'Crosshair in shift-lock and first person. Menus keep the normal arrow.', cursor: 'Replaces the normal mouse cursor everywhere.', both: 'Used as the mouse cursor and the shift-lock crosshair.' };
+var XH_BGS = [['scene', 'Scene'], ['dark', 'Dark'], ['light', 'Light']];
+var xhBg = 'scene';
+var XH_PRESETS = [
+  { n: 'Classic', c: { style: 'cross', color: '#00ff66', size: 7, thick: 2, gap: 3, outline: true } },
+  { n: 'Tactical', c: { style: 'crossdot', color: '#00e5ff', size: 4, thick: 2, gap: 2, dot: 1, outline: true } },
+  { n: 'Competitive', c: { style: 'cross', color: '#ffd60a', size: 5, thick: 1, gap: 2, outline: false } },
+  { n: 'Tiny dot', c: { style: 'dot', color: '#ffffff', dot: 2, outline: true } },
+  { n: 'Red dot', c: { style: 'dot', color: '#ff2d55', dot: 3, outline: true } },
+  { n: 'Ring', c: { style: 'circledot', color: '#ffffff', size: 8, thick: 1, dot: 1, outline: true } },
+  { n: 'Sniper', c: { style: 'plus', color: '#ff2d55', size: 26, thick: 1, outline: false } },
+  { n: 'X', c: { style: 'x', color: '#ffffff', size: 5, thick: 2, gap: 3, outline: true } }
+];
+var XH = xhDefaults(), XHIMG = null;
+var xhc = document.createElement('canvas'); xhc.width = xhc.height = 64;
+
+function xhOps(c) {
+  var o = 32, L = c.size, g = c.gap, ops = [];
+  var arms = { r: [o + g, o, o + g + L, o], l: [o - g, o, o - g - L, o], d: [o, o + g, o, o + g + L], u: [o, o - g, o, o - g - L] };
+  if (c.style === 'cross' || c.style === 'crossdot' || c.style === 't') {
+    ['r', 'l', 'd'].concat(c.style === 't' ? [] : ['u']).forEach(function (k) { ops.push(['line'].concat(arms[k])); });
+  }
+  if (c.style === 'plus') ops.push(['line', o - L, o, o + L, o], ['line', o, o - L, o, o + L]);
+  if (c.style === 'x') {
+    var a = (g + L) * 0.7071, b = g * 0.7071;
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (q) { ops.push(['line', o + q[0] * b, o + q[1] * b, o + q[0] * a, o + q[1] * a]); });
+  }
+  if (c.style === 'circle' || c.style === 'circledot') ops.push(['ring', Math.max(3, L)]);
+  if (c.style === 'dot' || c.style === 'crossdot' || c.style === 'circledot') ops.push(['dot', c.dot]);
+  return ops;
+}
+function xhPaint(ctx, ops, c, outline) {
+  ctx.lineCap = 'butt';
+  ops.forEach(function (op) {
+    ctx.beginPath();
+    var w = c.thick + (outline ? 2 : 0);
+    if (op[0] === 'line') {
+      var dx = op[3] - op[1], dy = op[4] - op[2], n = Math.hypot(dx, dy) || 1;
+      var ex = outline ? dx / n : 0, ey = outline ? dy / n : 0;
+      ctx.moveTo(op[1] - ex, op[2] - ey); ctx.lineTo(op[3] + ex, op[4] + ey); ctx.lineWidth = w; ctx.stroke();
+    } else if (op[0] === 'ring') {
+      ctx.arc(32, 32, op[1], 0, Math.PI * 2); ctx.lineWidth = w; ctx.stroke();
+    } else {
+      ctx.arc(32, 32, op[1] + (outline ? 1 : 0), 0, Math.PI * 2); ctx.fill();
+    }
+  });
+}
+function xhRenderTo(c, img) {
+  var ctx = xhc.getContext('2d');
+  ctx.clearRect(0, 0, 64, 64);
+  ctx.globalAlpha = c.alpha / 100;
+  if (c.style === 'image') {
+    if (img) {
+      var k = c.isize / Math.max(img.width, img.height), w = Math.max(1, Math.round(img.width * k)), h = Math.max(1, Math.round(img.height * k));
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, Math.round((64 - w) / 2), Math.round((64 - h) / 2), w, h);
+    }
+  } else if (c.style !== 'hidden') {
+    var ops = xhOps(c);
+    if (c.outline) { ctx.strokeStyle = ctx.fillStyle = 'rgba(0,0,0,.9)'; xhPaint(ctx, ops, c, true); }
+    ctx.strokeStyle = ctx.fillStyle = c.color; xhPaint(ctx, ops, c, false);
+  }
+  ctx.globalAlpha = 1;
+}
+function xhRender64() { xhRenderTo(XH, XHIMG); }
+
+function xhScene(pc, W) {
+  if (xhBg === 'dark' || xhBg === 'light') {
+    var g0 = pc.createLinearGradient(0, 0, W, W), d = xhBg === 'dark';
+    g0.addColorStop(0, d ? '#1b1f27' : '#eef1f5'); g0.addColorStop(1, d ? '#0c0e12' : '#cfd6df');
+    pc.fillStyle = g0; pc.fillRect(0, 0, W, W); return;
+  }
+  var sky = pc.createLinearGradient(0, 0, 0, W * 0.58);
+  sky.addColorStop(0, '#5d8fd6'); sky.addColorStop(1, '#b9d3ee');
+  pc.fillStyle = sky; pc.fillRect(0, 0, W, W * 0.58);
+  var gr = pc.createLinearGradient(0, W * 0.58, 0, W);
+  gr.addColorStop(0, '#5f8f4e'); gr.addColorStop(1, '#3b5e31');
+  pc.fillStyle = gr; pc.fillRect(0, W * 0.58, W, W * 0.42);
+  pc.fillStyle = '#7a8597'; pc.fillRect(W * 0.08, W * 0.36, W * 0.2, W * 0.24);
+  pc.fillStyle = '#a3542f'; pc.fillRect(W * 0.66, W * 0.3, W * 0.24, W * 0.3);
+  pc.fillStyle = 'rgba(0,0,0,.18)'; pc.fillRect(W * 0.66, W * 0.58, W * 0.24, W * 0.03);
+  pc.fillStyle = '#e9c46a'; pc.fillRect(W * 0.42, W * 0.44, W * 0.16, W * 0.2);
+}
+function xhDraw() {
+  xhRender64();
+  var p = $('xh-prev'), pc = p.getContext('2d'), W = p.width;
+  xhScene(pc, W);
+  pc.imageSmoothingEnabled = false;
+  var z = 3, size = 64 * z;
+  pc.drawImage(xhc, (W - size) / 2, (W - size) / 2, size, size);
+  $('xh-badge').textContent = { lock: 'Shift-lock', cursor: 'Cursor', both: 'Cursor + shift-lock' }[XH.target || 'lock'];
+}
+function xhTiles(sel, list, cfgOf) {
+  [].forEach.call(document.querySelectorAll(sel), function (cv, i) {
+    var c = cfgOf(list[i]);
+    xhRenderTo(c, c.style === 'image' ? XHIMG : null);
+    var x = cv.getContext('2d'); x.clearRect(0, 0, 64, 64);
+    if (c.style === 'hidden' || (c.style === 'image' && !XHIMG)) {
+      x.strokeStyle = 'rgba(255,255,255,.45)'; x.lineWidth = 4; x.beginPath();
+      if (c.style === 'hidden') { x.arc(32, 32, 14, 0, Math.PI * 2); x.moveTo(22, 42); x.lineTo(42, 22); }
+      else { x.rect(16, 18, 32, 28); x.moveTo(20, 42); x.lineTo(30, 31); x.lineTo(37, 37); x.lineTo(44, 29); }
+      x.stroke();
+    } else {
+      var ext = c.style === 'image' ? c.isize / 2 : c.style === 'dot' ? c.dot + 2
+        : /circle/.test(c.style) ? Math.max(3, c.size) + c.thick + 2 : c.gap + c.size + c.thick + 2;
+      var crop = Math.min(64, Math.max(14, Math.ceil(ext * 2 + 4)));
+      x.imageSmoothingEnabled = false;
+      x.drawImage(xhc, (64 - crop) / 2, (64 - crop) / 2, crop, crop, 0, 0, 64, 64);
+    }
+  });
+}
+function xhPreset(i) {
+  var p = XH_PRESETS[i]; if (!p) return;
+  var d = xhDefaults(); d.target = XH.target;
+  for (var k in p.c) d[k] = p.c[k];
+  XH = d; renderXh();
+}
+function xhStyle(st) {
+  XH.style = st;
+  if (st === 'image' && !XHIMG) return $('xh-file').click();
+  renderXh();
+}
+function renderXh() {
+  var st = XH.style, img = st === 'image', lines = /cross|plus|^t$|^x$/.test(st), ring = /circle/.test(st);
+  $('xh-presets').innerHTML = XH_PRESETS.map(function (p, i) {
+    return '<button data-a="xhpre" data-i="' + i + '"><canvas width="64" height="64" data-xp></canvas>' + esc(p.n) + '</button>';
+  }).join('');
+  $('xh-style').innerHTML = XH_STYLES.map(function (s) {
+    return '<button data-a="xhst" data-s="' + s[0] + '"' + (s[0] === st ? ' class="on"' : '') + '><canvas width="64" height="64" data-xs></canvas>' + esc(s[1]) + '</button>';
+  }).join('');
+  xhTiles('[data-xp]', XH_PRESETS, function (p) { var d = xhDefaults(); for (var k in p.c) d[k] = p.c[k]; return d; });
+  xhTiles('[data-xs]', XH_STYLES, function (s) { var d = JSON.parse(JSON.stringify(XH)); d.style = s[0]; d.alpha = 100; return d; });
+
+  $('xh-sw').innerHTML = XH_COLORS.map(function (c) {
+    return '<button data-a="xhcol" data-c="' + c + '" style="background:' + c + '"' + (c === XH.color ? ' class="on"' : '') + ' title="' + c + '"></button>';
+  }).join('') + '<input type="color" id="xh-col" value="' + esc(XH.color) + '" title="Custom color">';
+  ['size', 'thick', 'gap', 'dot', 'alpha', 'isize'].forEach(function (k) {
+    $('xh-' + k).value = XH[k]; $('xh-' + k + '-v').textContent = XH[k] + (k === 'alpha' ? '%' : 'px');
+  });
+  var show = { size: lines || ring, thick: lines || ring, gap: /cross|^t$|^x$/.test(st), dot: /dot/.test(st) };
+  [].forEach.call(document.querySelectorAll('[data-xr]'), function (r) { r.style.display = show[r.dataset.xr] ? '' : 'none'; });
+  $('xh-shape').style.display = (lines || ring || /dot/.test(st)) ? '' : 'none';
+  $('xh-imgbox').style.display = img ? '' : 'none';
+  $('xh-fn').textContent = XH.imgName || (XHIMG ? 'Custom image' : 'PNG, JPG, WEBP or GIF');
+  $('xh-colrow').style.display = img || st === 'hidden' ? 'none' : '';
+  $('xh-outrow').style.display = img || st === 'hidden' ? 'none' : '';
+  $('xh-outline').classList.toggle('on', !!XH.outline);
+  seg($('xh-target'), XH_TARGETS, XH.target || 'lock', function (v) { XH.target = v; renderXh(); });
+  $('xh-target-d').textContent = XH_TARGET_D[XH.target || 'lock'];
+  seg($('xh-bg'), XH_BGS, xhBg, function (v) { xhBg = v; renderXh(); });
+  $('xh-reset').classList.toggle('hidden', !S.cursor);
+  xhDraw();
+}
+function xhApply() {
+  if (XH.style === 'image' && !XHIMG) return toast('Choose an image first');
+  xhRender64();
+  var png = xhc.toDataURL('image/png');
+  XH.img = '';
+  if (XH.style === 'image') {
+    var src = document.createElement('canvas'), k = Math.min(1, 256 / Math.max(XHIMG.width, XHIMG.height));
+    src.width = Math.max(1, Math.round(XHIMG.width * k)); src.height = Math.max(1, Math.round(XHIMG.height * k));
+    src.getContext('2d').drawImage(XHIMG, 0, 0, src.width, src.height);
+    XH.img = src.toDataURL('image/png');
+  }
+  S.cursor = JSON.parse(JSON.stringify(XH));
+  $('xh-reset').classList.remove('hidden');
+  post({ t: 'cursor_set', png: png, cfg: S.cursor });
+}
+function xhCopy() {
+  if (XH.style === 'image') return toast('Image cursors cannot be shared as a code');
+  var c = {}; for (var k in XH) if (k !== 'img' && k !== 'imgName') c[k] = XH[k];
+  var code = 'ST1-' + btoa(JSON.stringify(c));
+  (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(function () {
+    toast('Share code copied');
+  }, function () { toast(code); });
+}
+function xhPaste() {
+  if (!navigator.clipboard) return toast('Clipboard not available');
+  navigator.clipboard.readText().then(function (t) {
+    var m = String(t || '').match(/ST1-([A-Za-z0-9+\/=]+)/);
+    if (!m) return toast('No share code in the clipboard');
+    try {
+      var c = JSON.parse(atob(m[1])), d = xhDefaults();
+      for (var k in d) if (k !== 'img' && k !== 'imgName' && c[k] !== undefined) d[k] = c[k];
+      if (d.style === 'image') d.style = 'cross';
+      XH = d; renderXh(); toast('Crosshair loaded — press Apply to Roblox');
+    } catch (e) { toast('That share code is damaged'); }
+  }, function () { toast('Clipboard not available'); });
+}
+function xhLoadSaved() {
+  if (!S.cursor || typeof S.cursor !== 'object') return;
+  var d = xhDefaults();
+  for (var k in d) if (S.cursor[k] !== undefined) d[k] = S.cursor[k];
+  if (S.cursor.target === undefined) d.target = 'both';
+  if (S.cursor.isize === undefined) d.isize = 64;
+  XH = d;
+  if (XH.img) { var im = new Image(); im.onload = function () { XHIMG = im; renderXh(); }; im.src = XH.img; }
+}
+document.addEventListener('input', function (e) { if (e.target.id === 'xh-col') { XH.color = e.target.value; xhDraw(); } });
+document.addEventListener('change', function (e) {
+  if (e.target.id === 'xh-col') renderXh();
+  if (e.target.id !== 'xh-file' || !e.target.files[0]) return;
+  var f = e.target.files[0], r = new FileReader();
+  r.onload = function () {
+    var im = new Image();
+    im.onload = function () {
+      XHIMG = im; XH.style = 'image'; XH.imgName = f.name;
+      XH.isize = Math.max(8, Math.min(64, Math.max(im.width, im.height) <= 64 ? Math.max(im.width, im.height) : 32));
+      renderXh();
+    };
+    im.onerror = function () { toast('Could not read that image'); };
+    im.src = r.result;
+  };
+  r.readAsDataURL(f);
+  e.target.value = '';
+});
+
+
+function renderSettings() {
+  $('s-write').classList.toggle('on', !!S.write_flags);
+  $('s-close').classList.toggle('on', !!S.close_on_launch);
+  $('s-sync').classList.toggle('on', !!S.sync_fps_cap);
+  $('s-multi').classList.toggle('on', !!S.multi_instance);
+  $('s-discord').classList.toggle('on', S.discord_rpc !== false);
+  $('s-recon').classList.toggle('on', !!S.auto_reconnect);
+  $('s-tray').classList.toggle('on', !!S.minimize_to_tray);
+  $('s-boot').classList.toggle('on', !!S.start_with_windows);
+  $('s-afk').classList.toggle('on', !!S.antiafk);
+  $('gfont-name').textContent = S.game_font ? S.game_font : 'Roblox default';
+  $('gfont-clear').classList.toggle('hidden', !S.game_font);
+  $('ds-name').textContent = S.death_sound ? S.death_sound : 'Roblox default';
+  $('ds-clear').classList.toggle('hidden', !S.death_sound);
+  renderXh();
+  seg($('s-afkmin'), [['5', '5m'], ['10', '10m'], ['15', '15m'], ['20', '20m']], String(S.antiafk_mins || 10), function (v) {
+    S.antiafk_mins = +v; renderSettings(); post({ t: 'opt', key: 'antiafk_mins', value: +v });
+  });
+  $('s-proto').classList.toggle('on', !!S.protocol);
+  [].forEach.call($('s-method').children, function (b) { b.classList.toggle('on', b.dataset.v === S.launch_method); });
+  $('r-blur').value = S.bg_blur; $('v-blur').textContent = S.bg_blur + ' px';
+  $('r-dim').value = S.bg_dim; $('v-dim').textContent = S.bg_dim + ' %';
+  if (!S.write_flags) setWriteStatus({ ok: true, off: true });
+  else if ($('wtxt').textContent === '—') setWriteStatus({ ok: true, n: (S.installs || []).length, straps: S.straps });
+}
+function renderSessions() {
+  var list = S.sessions || [];
+  $('accs').innerHTML = list.length ? list.map(function (s) {
+    var u = s.user;
+    return '<div class="acc on">' +
+      (u && u.avatar ? '<img class="av" src="' + esc(u.avatar) + '" alt="">' : '<div class="av"></div>') +
+      '<div class="who"><b>' + (u ? esc(u.display || u.name) : 'Connecting…') + '<span class="dot ok"></span></b><span>' + (u && u.name ? '@' + esc(u.name) : 'shows once in a game') + '</span></div>' +
+      '<button class="ib del" style="opacity:1" data-sclose="' + s.pid + '" title="Close this client">' + DEL_ICON + '</button></div>';
+  }).join('') : '<div class="empty" style="grid-column:1/-1">No Roblox open. Press Play here or on roblox.com.</div>';
+}
+function renderInstalls() {
+  var list = S.installs || [];
+  $('installs').innerHTML = list.length ? list.map(function (i, n) {
+    return '<div class="row"><div class="lbl"><b>' + esc(i.version) + ' <span class="tag">' + esc(i.source) + '</span>' + (n === 0 ? ' <span class="tag">latest</span>' : '') + '</b><code class="mono">' + esc(i.path) + '</code></div></div>';
+  }).join('') : '<div class="row"><div class="lbl"><b>No install found</b></div></div>';
+}
+function applyBg(reload) {
+  var html = document.documentElement, img = $('bgi'), vid = $('bgv');
+  html.classList.toggle('hasbg', !!S.bg);
+  $('clearbg').classList.toggle('hidden', !S.bg);
+  html.style.setProperty('--dim', (S.bg_dim / 100).toFixed(2));
+  $('bg').classList.toggle('blur', S.bg_blur > 0);
+  [img, vid].forEach(function (el) { el.style.filter = S.bg_blur > 0 ? 'blur(' + S.bg_blur + 'px)' : ''; });
+  if (!S.bg) { img.removeAttribute('src'); vid.removeAttribute('src'); vid.load(); return; }
+  var url = '/bg?v=' + (reload ? Date.now() : 1);
+  if (S.bg_video) { img.classList.add('hidden'); vid.classList.remove('hidden'); vid.muted = true; vid.volume = 0; if (reload || !vid.src) vid.src = url; vid.play().catch(function () {}); }
+  else { vid.classList.add('hidden'); vid.removeAttribute('src'); img.classList.remove('hidden'); if (reload || !img.src) img.src = url; }
+}
+
+function go(p) {
+  ['home', 'flags', 'accounts', 'settings'].forEach(function (x) { $('p-' + x).classList.toggle('on', x === p); });
+  [].forEach.call(document.querySelectorAll('.nb'), function (b) { b.classList.toggle('on', b.dataset.p === p); });
+  $('main').scrollTop = 0;
+}
+function tab(t) {
+  ['quick', 'active', 'lib', 'import'].forEach(function (x) { $('t-' + x).classList.toggle('hidden', x !== t); });
+  if (t === 'import') renderImport();
+  [].forEach.call(document.querySelectorAll('.tab'), function (b) { b.classList.toggle('on', b.dataset.t === t); });
+}
+
+function modal(html) { $('mbox').innerHTML = html; $('modal').classList.add('on'); }
+function closeModal() { $('modal').classList.remove('on'); }
+function askClear() {
+  var n = Object.keys(S.flags).length;
+  if (!n) return toast('No flags to clear');
+  modal('<h3>Clear ' + n + ' flags?</h3><div class="mact"><button class="btn" data-m="cancel">Cancel</button><button class="btn pri" data-m="clear">Clear all</button></div>');
+}
+function parseFlagsText(txt) {
+  var out = {}, skipped = 0, obj = null;
+  var body = String(txt || '').replace(/```[a-z]*\n?/gi, '');
+  var la = body.indexOf('['), lb = body.lastIndexOf(']'), fa = body.indexOf('{');
+  if (la >= 0 && lb > la && (fa < 0 || la < fa)) {
+    try {
+      var arr = JSON.parse(body.slice(la, lb + 1).replace(/,\s*([}\]])/g, '$1'));
+      if (Array.isArray(arr)) {
+        obj = {};
+        arr.forEach(function (o) {
+          var k = o && (o.name || o.key || o.flag);
+          if (!k || typeof k !== 'string' || o.enabled === false) { skipped++; return; }
+          obj[k] = o.value;
+        });
+      }
+    } catch (e) { obj = null; }
+  }
+  var a = body.indexOf('{'), b = body.lastIndexOf('}');
+  if (!obj && a >= 0 && b > a) {
+    var json = body.slice(a, b + 1)
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/(^|[^:"\\])\/\/.*$/gm, '$1')
+      .replace(/,\s*([}\]])/g, '$1');
+    try { obj = JSON.parse(json); } catch (e) { obj = null; }
+  }
+  if (!obj) {
+    obj = {};
+    var re = /["']?([A-Za-z][A-Za-z0-9_]*)["']?\s*[:=]\s*["']?([^"',}\r\n]*)["']?/g, m;
+    while ((m = re.exec(body))) obj[m[1]] = m[2].trim();
+  }
+  for (var k in obj) {
+    var v = obj[k];
+    if (!/^[A-Za-z0-9_]+$/.test(k) || v === null || typeof v === 'object' || String(v) === '') { skipped++; continue; }
+    v = typeof v === 'boolean' ? (v ? 'True' : 'False') : String(v).trim();
+    if (typeOf(k) === 'b' && /^(true|false)$/i.test(v)) v = isTrue(v) ? 'True' : 'False';
+    out[k] = v;
+  }
+  return { flags: out, skipped: skipped };
+}
+
+var IMP = { flags: {}, skipped: 0 };
+function renderImport() {
+  IMP = parseFlagsText($('imp').value);
+  var keys = Object.keys(IMP.flags).sort();
+  var fresh = 0, changed = 0;
+  $('imp-list').innerHTML = keys.map(function (k) {
+    var v = IMP.flags[k], t = typeOf(k), c = BYKEY[k];
+    var state = !has(k) ? 'new' : (S.flags[k] === v ? 'same' : 'changed');
+    if (state === 'new') fresh++; else if (state === 'changed') changed++;
+    var tag = state === 'new' ? '<span class="added">new</span>' : state === 'changed' ? '<span class="added" style="color:#fbbf24">' + esc(S.flags[k]) + ' → ' + esc(v) + '</span>' : '<span class="added" style="color:var(--muted)">same</span>';
+    return '<div class="fr"><span class="ty ' + t + '">' + TYLBL[t] + '</span><div class="fk"><div class="k mono">' + esc(k) + '</div>' + (c ? '<div class="d">' + esc(c.n) + '</div>' : '') + '</div><span class="mono" style="color:var(--on);font-size:12px">' + esc(v) + '</span>' + tag + '</div>';
+  }).join('');
+  var n = keys.length;
+  $('imp-info').textContent = n ? n + ' flags · ' + fresh + ' new · ' + changed + ' changed' + (IMP.skipped ? ' · ' + IMP.skipped + ' skipped' : '') : (IMP.skipped ? IMP.skipped + ' skipped' : '');
+  ['impmerge', 'impreplace'].forEach(function (a) { document.querySelector('[data-a="' + a + '"]').disabled = !n; });
+}
+function applyImport(replace) {
+  var n = Object.keys(IMP.flags).length;
+  if (!n) return;
+  setFlags(IMP.flags, [], replace);
+  $('imp').value = '';
+  renderImport();
+  toast(n + ' flags applied');
+}
+
+function launch(place) {
+  $('btn-launch').disabled = true; $('btn-join').disabled = true; $('ltxt').textContent = 'Launching';
+  post(S.running && !place && !S.multi_instance ? { t: 'restart' } : { t: 'launch', place: place || '' });
+}
+document.addEventListener('click', function (e) {
+  var el = e.target.closest('[data-w],[data-p],[data-go],[data-t],[data-a],[data-preset],[data-tg],[data-fk],[data-del],[data-libadd],[data-cat],[data-th],[data-m],[data-sclose],[data-prof],[data-profdel],#btn-launch,#btn-join,#s-write,#s-close,#s-sync,#s-multi,#s-discord,#s-recon,#s-tray,#s-boot,#s-afk,#s-proto,#s-method button');
+  if (!el) { if (e.target === $('modal')) closeModal(); return; }
+  var d = el.dataset;
+  if (d.w) return post({ t: d.w });
+  if (d.p) return go(d.p);
+  if (d.go) { go(d.go); if (d.go === 'flags') tab('quick'); return; }
+  if (d.t) return tab(d.t);
+  if (el.id === 'btn-launch') return launch('');
+  if (el.id === 'btn-join') { var p = $('place').value.trim(); if (!p) { $('place').focus(); return; } return launch(p); }
+  if (d.preset) {
+    var pr = PRESETS.filter(function (x) { return x.id === d.preset; })[0];
+    if (pr.fx) { S.combat_fx = pr.fx; post({ t: 'opt', key: 'combat_fx', value: pr.fx }); }
+    setFlags(pr.add, pr.del);
+    return toast(pr.n + ' applied');
+  }
+  if (d.tg) {
+    var t = TOGGLES.filter(function (x) { return x.id === d.tg; })[0];
+    return togOn(t) ? setFlags({}, Object.keys(t.on)) : setFlags(t.on);
+  }
+  if (d.fk && el.classList.contains('tog')) { var o = {}; o[d.fk] = isTrue(S.flags[d.fk]) ? 'False' : 'True'; return setFlags(o); }
+  if (d.del) return setFlags({}, [d.del]);
+  if (d.libadd) { var f = BYKEY[d.libadd], a = {}; a[f.k] = f.v; return setFlags(a); }
+  if (d.cat) { libCat = d.cat; return renderLib(); }
+  if (d.th) { applyTheme(d.th); return post({ t: 'theme', id: d.th }); }
+  if (el.id === 's-write') { S.write_flags = !S.write_flags; renderSettings(); return post({ t: 'opt', key: 'write_flags', value: S.write_flags }); }
+  if (el.id === 's-close') { S.close_on_launch = !S.close_on_launch; renderSettings(); return post({ t: 'opt', key: 'close_on_launch', value: S.close_on_launch }); }
+  if (d.sclose) return post({ t: 'session_close', pid: +d.sclose });
+  if (el.id === 's-proto') { S.protocol = !S.protocol; renderSettings(); return post({ t: 'opt', key: 'protocol', value: S.protocol }); }
+  if (el.id === 's-multi') { S.multi_instance = !S.multi_instance; renderSettings(); renderStatus(); return post({ t: 'opt', key: 'multi_instance', value: S.multi_instance }); }
+  if (el.id === 's-discord') { S.discord_rpc = !S.discord_rpc; renderSettings(); return post({ t: 'opt', key: 'discord_rpc', value: S.discord_rpc }); }
+  if (el.id === 's-recon') { S.auto_reconnect = !S.auto_reconnect; renderSettings(); return post({ t: 'opt', key: 'auto_reconnect', value: S.auto_reconnect }); }
+  if (el.id === 's-tray') { S.minimize_to_tray = !S.minimize_to_tray; renderSettings(); return post({ t: 'opt', key: 'minimize_to_tray', value: S.minimize_to_tray }); }
+  if (el.id === 's-boot') { S.start_with_windows = !S.start_with_windows; renderSettings(); return post({ t: 'opt', key: 'start_with_windows', value: S.start_with_windows }); }
+  if (el.id === 's-afk') { S.antiafk = !S.antiafk; renderSettings(); return post({ t: 'opt', key: 'antiafk', value: S.antiafk }); }
+  if (d.prof) return post({ t: 'profile_load', name: d.prof });
+  if (d.profdel) return post({ t: 'profile_delete', name: d.profdel });
+  if (el.id === 's-sync') { S.sync_fps_cap = !S.sync_fps_cap; renderSettings(); return post({ t: 'opt', key: 'sync_fps_cap', value: S.sync_fps_cap }); }
+  if (el.parentNode && el.parentNode.id === 's-method') { S.launch_method = d.v; renderSettings(); return post({ t: 'opt', key: 'launch_method', value: d.v }); }
+  if (d.m) {
+    if (d.m === 'clear') setFlags({}, [], true);
+    if (d.m === 'impreplace') applyImport(true);
+    return closeModal();
+  }
+  switch (d.a) {
+    case 'add': $('addrow').classList.toggle('hidden'); if (!$('addrow').classList.contains('hidden')) $('nk').focus(); return;
+    case 'addok': return addFlag();
+    case 'paste': tab('import'); return $('imp').focus();
+    case 'impmerge': return applyImport(false);
+    case 'impreplace': return modal('<h3>Replace all flags with these ' + Object.keys(IMP.flags).length + '?</h3><div class="mact"><button class="btn" data-m="cancel">Cancel</button><button class="btn pri" data-m="impreplace">Replace all</button></div>');
+    case 'impclear': $('imp').value = ''; return renderImport();
+    case 'import': return post({ t: 'import_file' });
+    case 'export': return post({ t: 'export_file' });
+    case 'read': return post({ t: 'read_disk' });
+    case 'clear': return askClear();
+    case 'pickbg': return post({ t: 'pick_bg' });
+    case 'clearbg': S.bg = false; applyBg(); return post({ t: 'clear_bg' });
+    case 'rescan': return post({ t: 'rescan' });
+    case 'folder': return post({ t: 'open_folder' });
+    case 'restart': $('rbanner').classList.add('hidden'); return post({ t: 'restart' });
+    case 'rejoin': return post({ t: 'rejoin' });
+    case 'joinsrv': return post({ t: 'join_server', place: $('acc-place').value.trim(), job: $('acc-job').value.trim() });
+    case 'gfontpick': return post({ t: 'pick_game_font' });
+    case 'gfontclear': return post({ t: 'clear_game_font' });
+    case 'dspick': return post({ t: 'pick_death_sound' });
+    case 'dsclear': return post({ t: 'clear_death_sound' });
+    case 'xhcol': XH.color = d.c; return renderXh();
+    case 'xhoutline': XH.outline = !XH.outline; return renderXh();
+    case 'xhupload': return $('xh-file').click();
+    case 'xhapply': return xhApply();
+    case 'xhcopy': return xhCopy();
+    case 'xhpaste': return xhPaste();
+    case 'xhpre': return xhPreset(+d.i);
+    case 'xhst': return xhStyle(d.s);
+    case 'xhreset': S.cursor = null; XH = xhDefaults(); XHIMG = null; renderXh(); return post({ t: 'cursor_reset' });
+    case 'profsave': { var pn = $('prof-name').value.trim(); if (!pn) return toast('Name the profile first'); $('prof-name').value = ''; return post({ t: 'profile_save', name: pn }); }
+  }
+});
+function addFlag() {
+  var k = $('nk').value.trim(), v = $('nv').value.trim();
+  if (!/^[A-Za-z0-9_]+$/.test(k)) return toast('Invalid flag name');
+  if (!v) v = typeOf(k) === 'b' ? 'True' : '';
+  if (v === '') return toast('Missing value');
+  if (typeOf(k) === 'b' && !/^(true|false)$/i.test(v)) toast('FFlags expect True or False');
+  if (typeOf(k) === 'i' && !/^-?\d+$/.test(v)) toast('FInts expect a whole number');
+  if (typeOf(k) === 'b') v = isTrue(v) ? 'True' : (/^false$/i.test(v) ? 'False' : v);
+  var o = {}; o[k] = v; setFlags(o);
+  $('nk').value = ''; $('nv').value = ''; $('nk').focus();
+}
+document.addEventListener('change', function (e) {
+  var el = e.target;
+  if (el.dataset && el.dataset.fk && el.classList.contains('fv')) {
+    var k = el.dataset.fk, v = el.value.trim();
+    if (v === S.flags[k]) return;
+    if (v === '') { el.value = S.flags[k]; return; }
+    var o = {}; o[k] = v; el.blur(); setFlags(o);
+  }
+  if (el.id === 'q-fps-c' && el.value.trim()) setFps(el.value.trim());
+  if (el.id === 'q-lvl') { var n = +el.value; n ? setFlags({ DFIntDebugFRMQualityLevelOverride: String(n) }) : setFlags({}, ['DFIntDebugFRMQualityLevelOverride']); }
+});
+document.addEventListener('input', function (e) {
+  var id = e.target.id;
+  if (id === 'q-active') renderActive();
+  if (id === 'q-lib') renderLib();
+  if (id === 'imp') renderImport();
+  if (id === 'q-lvl') $('q-lvl-v').textContent = +e.target.value ? e.target.value : 'Auto';
+  if (id === 'r-blur') { S.bg_blur = +e.target.value; $('v-blur').textContent = S.bg_blur + ' px'; applyBg(); }
+  if (/^xh-(size|thick|gap|dot|alpha|isize)$/.test(id)) { XH[id.slice(3)] = +e.target.value; renderXh(); }
+  if (id === 'r-dim') { S.bg_dim = +e.target.value; $('v-dim').textContent = S.bg_dim + ' %'; applyBg(); }
+});
+['r-blur', 'r-dim'].forEach(function (id) {
+  $(id).addEventListener('change', function () { post({ t: id === 'r-blur' ? 'bg_blur' : 'bg_dim', v: +$(id).value }); });
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Enter') {
+    if (e.target.id === 'nk' || e.target.id === 'nv') addFlag();
+    if (e.target.id === 'place') $('btn-join').click();
+    if (e.target.id === 'acc-place' || e.target.id === 'acc-job') e.target.blur();
+    if (e.target.classList && e.target.classList.contains('fv')) e.target.blur();
+  }
+  if (e.key === 'F5' || (e.ctrlKey && /^[rfpgju]$/i.test(e.key))) e.preventDefault();
+});
+document.addEventListener('contextmenu', function (e) { if (!e.target.closest('input,textarea,.mono')) e.preventDefault(); });
+
+$('tbar').addEventListener('mousedown', function (e) {
+  if (e.button !== 0 || e.target.closest('.wc')) return;
+  post({ t: e.detail > 1 ? 'max' : 'drag' });
+});
+[].forEach.call(document.querySelectorAll('.edge'), function (el) {
+  el.addEventListener('mousedown', function (e) { if (e.button === 0) post({ t: 'resize', d: el.dataset.d }); });
+});
+$('bgv').addEventListener('error', function () {
+  if (S.bg && S.bg_video) toast('Video format not supported, use H.264 MP4');
+});
+renderThemes();
+post({ t: 'init' });
+})();
+</script>
+</body>
+</html>
